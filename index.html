@@ -46,6 +46,7 @@
   .par{position:absolute;inset:0;pointer-events:none;will-change:transform;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
   .card3d{position:absolute;width:46%;aspect-ratio:2/3;border-radius:8px;background:center/cover;box-shadow:0 30px 60px rgba(0,0,0,.5)}
   .card3d::after{content:"";position:absolute;inset:0;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+  .heroimg{position:absolute;left:0;top:6%;width:96%;aspect-ratio:3/2;border-radius:18px;background:center/cover;box-shadow:0 40px 80px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.12);transform:rotate(-2.5deg)}
   .c1{left:2%;top:16%;transform:rotate(-9deg)}
   .c2{left:27%;top:4%;z-index:2}
   .c3{right:0;top:20%;transform:rotate(8deg)}
@@ -59,6 +60,19 @@
   .steps.four{grid-template-columns:repeat(4,1fr)}
   .badge{position:absolute;top:14px;left:14px;z-index:2;background:var(--indigo);color:var(--shell);font-size:12px;font-weight:700;letter-spacing:.08em;padding:7px 12px;border-radius:999px}
   .badge.bonus{background:var(--gold);color:var(--indigo)}
+  .ex{display:grid;grid-template-columns:.8fr 1.2fr;gap:70px;align-items:center}
+  .extag{position:relative;max-width:360px;justify-self:center;background:var(--shell);border-radius:6px;box-shadow:0 30px 60px rgba(34,56,90,.25);transform:rotate(-3deg);overflow:hidden}
+  .extag::before{content:"";position:absolute;top:12px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--sand);box-shadow:inset 0 2px 3px rgba(0,0,0,.35);z-index:2}
+  .extag img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover}
+  .exband{padding:14px 18px 16px;background:var(--sand)}
+  .exband span{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;color:var(--terra)}
+  .exband b{font-family:var(--serif);font-size:24px;color:var(--indigo)}
+  .feats{display:grid;gap:14px;margin-top:28px}
+  .feat{display:flex;gap:16px;align-items:flex-start;background:var(--shell);border-radius:18px;padding:18px 20px}
+  .feat .fi{flex:none;width:46px;height:46px;border-radius:50%;background:var(--indigo);color:var(--gold);display:grid;place-items:center}
+  .feat svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .feat b{display:block;font-family:var(--serif);font-size:23px;color:var(--indigo);margin-bottom:3px}
+  .feat p{margin:0;color:#5d584f;line-height:1.5;font-size:15px}
   .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:26px;margin-top:26px}
   .grid2 .story .art{aspect-ratio:16/9;background-position:center 40%}
   .giftcard{background:var(--shell);color:var(--indigo);border-radius:26px;padding:40px 30px;text-align:center;border:2px dashed var(--terra);box-shadow:0 30px 60px rgba(0,0,0,.4);transform:rotate(-1.5deg)}
@@ -116,8 +130,19 @@
   .about p{line-height:1.65;color:#4a463f;font-size:17px}
   .pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
   .pills span{background:#fff;border:1px solid var(--sand);border-radius:999px;padding:8px 14px;font-size:14px;color:var(--indigo)}
-  footer{padding:36px 0;border-top:1px solid rgba(34,56,90,.1);font-size:14px;color:#7a746a}
-  footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  .shop{background:var(--terra);color:#fff;padding:80px 0}
+  .shop h2{color:#fff}.shop .eyebrow{color:#ffe3b0}.shop .sub{color:#fbe6da}
+  .shopin{display:flex;align-items:center;justify-content:space-between;gap:40px;flex-wrap:wrap}
+  .shop .cta{background:var(--shell);color:var(--terra)!important;font-size:18px;padding:16px 28px;box-shadow:0 14px 30px rgba(0,0,0,.2)}
+  footer{background:var(--night);color:#b9b2a5;font-size:14px;padding:60px 0 0}
+  .fcols{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:30px}
+  footer .logo{color:var(--shell)}
+  footer p{max-width:22em;line-height:1.55;margin:12px 0 0}
+  footer h4{font-family:var(--serif);font-size:20px;color:var(--shell);margin:4px 0 12px;font-weight:600}
+  footer a,footer span{display:block;text-decoration:none;color:#b9b2a5;margin-bottom:9px}
+  footer a:hover{color:var(--gold)}
+  .fbase{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-top:1px solid rgba(247,242,234,.12);margin-top:40px;padding:22px 28px 30px;font-size:12.5px;color:#8a8378}
+  .fbase span{display:inline;margin:0}
 
   .reveal{opacity:0;transform:translateY(30px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.9,.2,1)}
   .reveal.in{opacity:1;transform:none}
@@ -129,7 +154,8 @@
     .hero .wrap{grid-template-columns:1fr;min-height:auto;padding-top:30px}
     .stage{height:420px;order:-1}
     .qrbox{display:none}
-    .steps,.steps.four,.grid3,.grid2,.pp,.about .cols{grid-template-columns:1fr}
+    .steps,.steps.four,.grid3,.grid2,.pp,.about .cols,.ex,.fcols{grid-template-columns:1fr}
+    .ex{gap:40px}.extag{max-width:280px}
     .hcard{width:78%;right:0;bottom:2%;padding:18px}
     .hcard p{font-size:18px}
     section{padding:70px 0}
@@ -139,7 +165,7 @@
 <body>
 <nav><div class="wrap">
   <a class="logo" href="#"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#22385A"/><path d="M7 25c3-3 6-3 9 0s6 3 9 0 6-3 8 0" stroke="#D9A441" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M20 22c0-6 1-10 3-13M23 9c-4 0-7 2-8 4M23 9c4 0 6 2 7 4M23 9c-1-3-4-4-6-4" stroke="#F7F2EA" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>Nicobar Tide</a>
-  <div class="links"><a href="#play">How to play</a><a href="#stories">The stories</a><a href="#gift">The gift</a><a class="cta" href="ar.html">Start the hunt</a></div>
+  <div class="links"><a href="#play">How to play</a><a href="#stories">The stories</a><a href="#gift">The gift</a><a href="https://www.nicobar.com" target="_blank" rel="noopener">nicobar.com</a><a class="cta" href="ar.html">Start the hunt</a></div>
 </div></nav>
 
 <header class="hero">
@@ -152,14 +178,12 @@
       <div class="qrbox"><div id="heroQR"></div><div><b>On a laptop?</b><small>Scan this with your phone camera<br>to start the hunt.</small></div></div>
     </div>
     <div class="stage" id="stage">
-      <div class="par" data-d="10"><div class="card3d c1" style="background-image:url(monsoon_tag.jpg)"></div></div>
-      <div class="par" data-d="18" style="z-index:2"><div class="card3d c2" style="background-image:url(elephant_tag.jpg)"></div></div>
+      <div class="par" data-d="14" style="z-index:2"><div class="heroimg" style="background-image:url(secret_island.jpg)"></div></div>
       <div class="par" data-d="30" style="z-index:9"><div class="hcard">
         <div class="rn">RIDDLE 1 OF 3</div>
         <p>When island nights fall and the fireflies glow,<br>I rest on your sofa, stitched row after row…</p>
         <div class="steps3"><span class="on">1</span><i></i><span>2</span><i></i><span>3</span><i></i><span class="gift"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11"/><path d="M12 9c-1.5-3-5-3.5-5-1.2C7 9 12 9 12 9zM12 9c1.5-3 5-3.5 5-1.2C17 9 12 9 12 9z"/></svg></span></div>
       </div></div>
-      <div class="par" data-d="44" style="z-index:5"><img class="pop p-turtle" src="paper_boat.webp" alt=""></div>
     </div>
   </div>
 </header>
@@ -176,17 +200,21 @@
   </div>
 </div></section>
 
-<section class="stories" id="stories"><div class="wrap">
-  <div class="eyebrow reveal">Along the way</div>
-  <h2 class="reveal">Every tag you find is a story.</h2>
-  <p class="sub reveal">Each tag pops out of the paper, then lets you step inside its world in 360° or take a selfie in it. Three of them are on the hunt, and we're not telling you which. A few more are hidden around the store just for fun, like these two.</p>
-  <div class="grid2">
-    <article class="story reveal"><div class="art" style="background-image:url(elephant_tag.jpg)"><span class="badge bonus">Bonus story</span><img src="toran.webp" alt="" style="width:104%;left:-2%;top:-4%"></div>
-      <div class="body"><div class="tag">The Procession</div><h3>A royal procession</h3><p>Marigolds, bells and a decorated elephant on its way through a palace courtyard.</p><div class="does">A marigold toran drops over the tag and petals fall. Step inside a palace courtyard as the elephant walks around you.</div></div></article>
-    <article class="story reveal"><div class="art" style="background-image:url(monsoon_tag.jpg)"><span class="badge bonus">Bonus story</span><img src="cloud1.webp" alt="" style="width:80%;left:10%;top:-6%"></div>
-      <div class="body"><div class="tag">First Rain</div><h3>The first monsoon</h3><p>Chai on the veranda while the first rain of the season comes down.</p><div class="does">Clouds roll out of the tag and it starts to rain. Step inside: puddles, thunder, paper boats and a peacock opening its fan.</div></div></article>
+<section class="stories" id="stories"><div class="wrap ex">
+  <div class="extag reveal">
+    <img src="jasmine_tag.jpg" alt="An example story tag: a moonlit jasmine garden with lanterns">
+    <div class="exband"><span>EXAMPLE TAG</span><b>Every piece has one</b></div>
   </div>
-  <p class="sub reveal" style="margin-top:34px">The other stories? You'll have to find them.</p>
+  <div>
+    <div class="eyebrow reveal">Along the way</div>
+    <h2 class="reveal">Every tag you find is a story.</h2>
+    <p class="sub reveal">Nicobar Tide tags hang on pieces all around the store, each with its own hand-painted world. Three of them are on the hunt, and we're not telling you which. The rest are hidden just for fun.</p>
+    <div class="feats">
+      <div class="feat reveal"><div class="fi"><svg viewBox="0 0 24 24"><path d="M4 18h16M6 18V9l6-5 6 5v9"/><path d="M9 18v-5h6v5"/></svg></div><div><b>It pops out of the paper</b><p>Point your phone at a tag and its illustration rises up like a pop-up book. Tap to make things happen.</p></div></div>
+      <div class="feat reveal"><div class="fi"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="4"/><path d="M12 3v2M12 19v2"/><path d="M17.5 15.4l1.5 1.1-1.8.4"/></svg></div><div><b>Step inside it</b><p>The story wraps all around you. Turn around slowly and look for what's moving behind you.</p></div></div>
+      <div class="feat reveal"><div class="fi"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="12" cy="10" r="2.6"/><path d="M8.6 16.5c.8-1.7 2-2.4 3.4-2.4s2.6.7 3.4 2.4"/></svg></div><div><b>Take a selfie in it</b><p>Your phone cuts you out of the room and puts you inside the painting. Save it or share it.</p></div></div>
+    </div>
+  </div>
 </div></section>
 
 <section class="passport" id="gift"><div class="wrap pp">
@@ -204,19 +232,26 @@
   </div>
 </div></section>
 
-<section class="about" id="about"><div class="wrap cols">
+<section class="shop"><div class="wrap shopin">
   <div>
-    <div class="eyebrow reveal">The concept</div>
-    <h2 class="reveal">From price tag to treasure map.</h2>
+    <div class="eyebrow reveal">Made for Nicobar</div>
+    <h2 class="reveal">Fell for a story?<br>Take the piece home.</h2>
+    <p class="sub reveal">Every tag belongs to a piece from Nicobar's home collection. Find it in the store, or browse the full range online.</p>
   </div>
-  <div>
-    <p class="reveal">Nicobar names its home collections after Indian rivers, flowers and journeys, but in a store those stories are lost on a small price tag. The Tide Hunt turns the store into a treasure hunt: riddles send shoppers to specific pieces, and every story tag they scan comes alive in augmented reality, right in the phone's browser.</p>
-    <p class="reveal">All illustrations were generated with AI and art-directed for a consistent hand-painted look; the experience is built with MindAR image tracking, three.js and Google MediaPipe for the selfie cut-out.</p>
-    <div class="pills reveal"><span>In-store treasure hunt</span><span>Riddles &amp; hints</span><span>Web AR · no app</span><span>Image tracking</span><span>360° story worlds</span><span>Selfie background swap</span><span>Ambient sound</span><span>AI-generated art</span></div>
-  </div>
+  <a class="cta reveal" href="https://www.nicobar.com" target="_blank" rel="noopener">Visit nicobar.com →</a>
 </div></section>
 
-<footer><div class="wrap"><span>Nicobar Tide · a student concept project</span><span>Not affiliated with or endorsed by Nicobar.</span></div></footer>
+<footer><div class="wrap fcols">
+  <div class="fbrand">
+    <a class="logo" href="#"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#F7F2EA"/><path d="M7 25c3-3 6-3 9 0s6 3 9 0 6-3 8 0" stroke="#D9A441" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M20 22c0-6 1-10 3-13M23 9c-4 0-7 2-8 4M23 9c4 0 6 2 7 4M23 9c-1-3-4-4-6-4" stroke="#22385A" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>Nicobar Tide</a>
+    <p>An in-store treasure hunt where every tag tells a story.</p>
+  </div>
+  <div><h4>The hunt</h4><a href="ar.html?hunt">Start the hunt</a><a href="#play">How to play</a><a href="#gift">The surprise gift</a></div>
+  <div><h4>Nicobar</h4><a href="https://www.nicobar.com" target="_blank" rel="noopener">nicobar.com</a><a href="https://www.nicobar.com/collections/home" target="_blank" rel="noopener">Home collection</a><a href="https://www.instagram.com/nicobarstore/" target="_blank" rel="noopener">Instagram</a></div>
+  <div><h4>Good to know</h4><span>Works in Safari and Chrome</span><span>No app or sign-up</span><span>Best in good light</span></div>
+</div>
+<div class="wrap fbase"><span>© 2026 Nicobar Tide · a student concept project</span><span>Not affiliated with or endorsed by Nicobar. Concept demo; the gift is not a real offer.</span></div>
+</footer>
 
 <script src="qrcode.js"></script>
 <script>

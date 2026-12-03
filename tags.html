@@ -27,12 +27,19 @@
   .hint{max-width:1180px;margin:0 auto;padding:0 28px 30px;color:#6b665e;font-size:14px}
   @media (max-width:860px){.grid{grid-template-columns:1fr;max-width:420px}}
   @media print{
-    @page{size:A4;margin:10mm}
+    @page{size:A4;margin:12mm 14mm}
     header,.hint{display:none}
     body{background:#fff}
-    .grid{display:block;padding:0;max-width:none}
-    .tag{display:inline-flex;width:85mm;margin:0 4mm 6mm 0;vertical-align:top;box-shadow:none;border:0.3mm solid #d8ccb6;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    .tag img.art{width:85mm;height:127.5mm}
+    .grid{display:grid;grid-template-columns:repeat(2,72mm);justify-content:center;column-gap:12mm;row-gap:6mm;padding:0;max-width:none}
+    .tag{width:72mm;margin:0;box-shadow:none;border:0.3mm dashed #b9ab92;border-radius:0;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .tag img.art{width:72mm;height:108mm;display:block}
+    .tag .band{height:20mm;box-sizing:border-box;padding:3mm;gap:3mm}
+    .tag .qr img{width:16mm!important;height:16mm!important}
+    .tag .brand{font-size:6.5pt;letter-spacing:.08em}
+    .tag b{font-size:12pt;line-height:1.1}
+    .tag small{font-size:7pt}
+    .tag:nth-child(4n+1){break-before:page}
+    .tag:first-child{break-before:auto}
   }
 </style>
 </head>
@@ -51,7 +58,8 @@
     { id:'elephant', name:'Gaja Serving Tray', line:'Serveware' },
     { id:'monsoon', name:'Megh Mug', line:'Stoneware' },
   ];
-  const url = new URL('ar.html', location.href).href;
+  const LIVE = 'https://berry-23.github.io/Nicobar-tide/ar.html';
+  const url = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.protocol==='file:' ? LIVE : new URL('ar.html', location.href).href;
   const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
   const qrImg = qr.createImgTag(4, 0);
   document.getElementById('grid').innerHTML = TAGS.map(t => `
