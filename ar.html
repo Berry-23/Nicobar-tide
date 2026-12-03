@@ -284,6 +284,10 @@ function plane(map, w, h, pivot='center', opts={}) {
   const m = new THREE.MeshBasicMaterial(Object.assign({ map: typeof map==='string'?tex(map):map, transparent:true, depthWrite:false, side:THREE.DoubleSide }, opts));
   return new THREE.Mesh(g, m);
 }
+// animated sprite sheets cut from the wave videos
+const SHEETS = { loop:{ url:'wave_loop_sheet.webp', cols:8, rows:5, n:39, fps:12.5, ar:299/167 }, brk:{ url:'wave_break_sheet.webp', cols:8, rows:6, n:46, fps:12.5, ar:297/208 } };
+function sheetTex(key){ const S = SHEETS[key]; const t = tex(S.url).clone(); t.needsUpdate = true; t.repeat.set(1/S.cols, 1/S.rows); t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.userData = { S }; return t; }
+function setFrame(t, f){ const S = t.userData.S; f = ((Math.floor(f) % S.n) + S.n) % S.n; t.offset.set((f % S.cols)/S.cols, 1 - (Math.floor(f/S.cols)+1)/S.rows); }
 function canvasTex(c){ const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 function glowCanvas(inner='rgba(255,246,210,1)', mid='rgba(255,200,90,.55)', outer='rgba(255,180,60,0)') {
   const c = document.createElement('canvas'); c.width = c.height = 64;
@@ -418,8 +422,8 @@ function buildPalm(root){
   const tree = plane('palm_tree.webp', 1.02, 1.58, 'bottom'); tree.position.set(.02, -.62, .03); tree.renderOrder = 5; root.add(tree);
   const tsh = addShadow(root, .02, -.6, .7);
   const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map:MOON, transparent:true, depthWrite:false, opacity:0 })); moon.scale.set(.5,.5,1); moon.renderOrder = 3; root.add(moon);
-  const waveB = plane('wave.webp', 1.5, .49, 'bottom'); waveB.position.set(.05, -.86, .16); waveB.scale.x = -1; waveB.renderOrder = 7; root.add(waveB);
-  const waveF = plane('wave.webp', 1.7, .56, 'bottom'); waveF.position.set(0, -1.0, .34); waveF.renderOrder = 8; root.add(waveF);
+  const waveB = plane(sheetTex('loop'), 1.15, 1.15/SHEETS.loop.ar, 'bottom'); waveB.position.set(.05, -.86, .16); waveB.renderOrder = 7; root.add(waveB);
+  const waveF = plane(sheetTex('loop'), 1.4, 1.4/SHEETS.loop.ar, 'bottom'); waveF.position.set(0, -1.0, .34); waveF.renderOrder = 8; root.add(waveF);
   const flies = [];
   for (let i=0;i<50;i++){ const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:GLOW, color:0xffd27a, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:0 }));
     s.userData = { b:new THREE.Vector3((Math.random()-.5)*1.4, -.45+Math.random()*1.6, .03+Math.random()*.75), ph:Math.random()*6.28, sp:.6+Math.random()*1.2, sz:.03+Math.random()*.04, off:new THREE.Vector3(), v:new THREE.Vector3(), en:0 };
@@ -433,8 +437,9 @@ function buildPalm(root){
   ];
   function update(t, dt){
     const roll = Math.sin(t*1.3), roll2 = Math.sin(t*1.3 + 1.7);
-    waveF.position.y = lerp(-1.35, -1.0, waveK) + roll*.03 + splash*.05; waveF.position.x = Math.sin(t*.65)*.05; waveF.scale.set(1 + roll*.03, Math.max(waveK,.001)*(1 + roll*.08 + splash*.25), 1); waveF.material.opacity = clamp(waveK*3);
-    waveB.position.y = lerp(-1.1, -.86, waveK) + roll2*.025; waveB.position.x = .05 - Math.sin(t*.55)*.05; waveB.scale.set(-(1 + roll2*.03), Math.max(waveK,.001)*(1 + roll2*.07), 1); waveB.material.opacity = clamp(waveK*3)*.95;
+    setFrame(waveF.material.map, t*SHEETS.loop.fps*(1+splash)); setFrame(waveB.material.map, t*SHEETS.loop.fps*.85 + 19);
+    waveF.position.y = lerp(-1.35, -1.0, waveK) + roll*.012; waveF.position.x = Math.sin(t*.4)*.03; waveF.scale.set(1, Math.max(waveK,.001)*(1 + splash*.12), 1); waveF.material.opacity = clamp(waveK*3);
+    waveB.position.y = lerp(-1.1, -.84, waveK) + roll2*.01; waveB.position.x = .1 - Math.sin(t*.35)*.03; waveB.scale.set(-1, Math.max(waveK,.001), 1); waveB.material.opacity = clamp(waveK*3)*.95;
     splash *= .95;
     flies.forEach(s => { const u = s.userData;
       u.off.addScaledVector(u.v, dt*u.en); u.en *= .965; u.off.multiplyScalar(.985);
@@ -655,7 +660,7 @@ const world = { on:false };
     sea.rotation.x = -Math.PI/2; sea.position.set(0, FLOOR+.01, -(2.6+15)); sea.renderOrder = -1;
     // rolling waves that travel in toward the shore and break
     const waves = [];
-    for (let i=0;i<5;i++){ const w = add(plane('wave.webp', 4.4, 1.45, 'bottom')); w.userData = { yaw:-30 + i*15 + (Math.random()-.5)*8, phase:i/5, mirror:i%2 }; waves.push(w); }
+    for (let i=0;i<5;i++){ const w = add(plane(sheetTex('brk'), 2.5, 2.5/SHEETS.brk.ar, 'bottom')); w.userData = { yaw:-30 + i*15 + (Math.random()-.5)*8, phase:i/5, mirror:i%2 }; waves.push(w); }
     // palms along the shore and behind you
     for (let i=0;i<10;i++){ const a = 50 + i*26 + (Math.random()-.5)*8; place('palm_tree.webp', 2.3, 3.6, a, FLOOR, 3.6 + (i%3)*.9, { mirror:i%2 }); }
     place('palm_tree.webp', 2.6, 4, -62, FLOOR, 4.4); place('palm_tree.webp', 2.4, 3.8, 60, FLOOR, 4.8, { mirror:true });
@@ -666,9 +671,12 @@ const world = { on:false };
     updaters.push((t, dt) => {
       st.offset.y = (t*.012) % 1; st.offset.x = Math.sin(t*.1)*.02;
       waves.forEach(w => { const u = w.userData; const k = ((t/9 + u.phase) + surge*.0) % 1; // 0 far -> 1 at the shore
-        const dist = lerp(15, 3.6, E.inout(k)); const [x, z] = ring(u.yaw, dist); w.position.set(x, FLOOR - .25 + Math.sin(k*Math.PI)*.15 - (k>.85 ? (k-.85)*3 : 0), z); w.lookAt(0, w.position.y, 0);
-        const sc = 1 + (k>.8 ? (k-.8)*1.5 : 0); w.scale.set(u.mirror ? -sc : sc, (k>.85 ? Math.max(.05, 1-(k-.85)*6) : 1) * (1 + surge*.25), 1);
-        w.material.opacity = clamp(k*5) * clamp((1-k)*9); });
+        const dist = lerp(15, 4.3, E.out(k)); const [x, z] = ring(u.yaw, dist); w.position.set(x, FLOOR - .2, z); w.lookAt(0, w.position.y, 0);
+        // swell gently while far away, then play the full break as it reaches the shore (about the video's real speed)
+        const swell = Math.floor(t*SHEETS.brk.fps + u.phase*20) % 18; const f = k < .6 ? (swell < 9 ? swell : 17 - swell) : 8 + (k-.6)/.4*37;
+        setFrame(w.material.map, f);
+        w.scale.set(u.mirror ? -1 : 1, 1 + surge*.15, 1);
+        w.material.opacity = clamp(k*5) * clamp((1-k)*10); });
       energy *= .97; surge *= .96;
       floaters(flies, t, energy); floaters(stars, t, 0);
       moon.material.opacity = .95 + Math.sin(t*.8)*.05;
@@ -822,6 +830,10 @@ try {
   function drawImg(im, cx, by, w, mirror=false, rot=0, alpha=1){
     if (!im.complete || !im.naturalWidth) return; const h = w*im.naturalHeight/im.naturalWidth;
     x.save(); x.globalAlpha = alpha; x.translate(cx, by); if (rot) x.rotate(rot); if (mirror) x.scale(-1,1); x.drawImage(im, -w/2, -h, w, h); x.restore(); }
+  function drawSheet(key, f, cx, by, w, mirror=false, alpha=1){
+    const S = SHEETS[key], im = img(S.url); if (!im.complete || !im.naturalWidth) return;
+    f = ((Math.floor(f) % S.n) + S.n) % S.n; const fw = im.naturalWidth/S.cols, fh = im.naturalHeight/S.rows, h = w*fh/fw;
+    x.save(); x.globalAlpha = alpha; x.translate(cx, by); if (mirror) x.scale(-1,1); x.drawImage(im, (f % S.cols)*fw, Math.floor(f/S.cols)*fh, fw, fh, -w/2, -h, w, h); x.restore(); }
   function frame(){
     raf = requestAnimationFrame(frame);
     const W = cv.width, H = cv.height, t = now(), dt = 1/60;
@@ -841,12 +853,12 @@ try {
       x.save(); x.setTransform(-1,0,0,1,W,0); x.drawImage(video, ...vr); x.restore();
       const g = x.createRadialGradient(W/2,H*.45,Math.min(W,H)*.35,W/2,H*.5,Math.max(W,H)*.75); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1, story.id==='palm'?'rgba(13,22,50,.7)':story.id==='sindhu'?'rgba(90,40,10,.55)':'rgba(10,40,20,.6)'); x.fillStyle = g; x.fillRect(0,0,W,H);
     }
-    energy *= .96; shake = Math.max(0, shake - dt*1.2); waveT += dt*(1 + energy*2);
+    energy *= .96; shake = Math.max(0, shake - dt*1.2); waveT += dt*(1 + energy);
     if (story.id==='palm'){
       x.save(); x.globalAlpha = .9; x.drawImage(MOONC, W*.62, H*.1, W*.3, W*.3); x.restore();
-      const wv = img('wave.webp');
-      drawImg(wv, W*.45 + Math.sin(waveT*.7)*W*.06, H*.9 + Math.sin(waveT*1.3)*H*.012, W*1.5, true, 0, .95);
-      drawImg(wv, W*.55 - Math.sin(waveT*.6)*W*.07, H*.985 + Math.sin(waveT*1.3+1.6)*H*.015, W*1.7);
+      drawSheet('loop', waveT*SHEETS.loop.fps*.85 + 19, W*.3, H*.93, W*.95, true, .95);
+      drawSheet('loop', waveT*SHEETS.loop.fps*.9 + 7, W*.8, H*.95, W*.9, false, .95);
+      drawSheet('loop', waveT*SHEETS.loop.fps, W*.5, H*1.01, W*1.15);
     }
     if (story.id==='sindhu'){
       drawImg(img('sindhu_lotus.webp'), W*.16, H*.92, W*.5);
@@ -877,7 +889,7 @@ try {
     await stopAR();
     try { stream = await openCam('user'); } catch(e){ loading(false); selfie.on = false; fail(e); return; }
     video.srcObject = stream; await video.play().catch(()=>{});
-    resize(); particles(); [BG[st.id], 'wave.webp','sindhu_lotus.webp','sindhu_boat.webp','diya.webp','fern.webp'].forEach(img);
+    resize(); particles(); [BG[st.id], SHEETS.loop.url,'sindhu_lotus.webp','sindhu_boat.webp','diya.webp','fern.webp'].forEach(img);
     $('#selfie').classList.remove('hidden'); loading(false);
     $('#sMode').textContent = SEG.ready ? st.short : 'Preparing…'; $('#sHintTxt').style.opacity = 1; setTimeout(() => $('#sHintTxt').style.opacity = 0, 4500);
     segStart = now(); ambient(st.id); cancelAnimationFrame(raf); frame();
