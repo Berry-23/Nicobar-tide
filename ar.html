@@ -70,6 +70,9 @@
   .mode{border:0;border-radius:16px;padding:13px 10px;font-size:14.5px;font-weight:700;color:#fff;background:var(--indigo)}
   .mode.t{background:var(--terra)}
 
+    .bolt{position:absolute;inset:0;background:#e8f0ff;opacity:0;pointer-events:none;z-index:2;mix-blend-mode:screen}
+  .bolt.go{animation:bolt .9s ease-out}
+  @keyframes bolt{0%{opacity:.75}8%{opacity:.1}16%{opacity:.6}100%{opacity:0}}
   #toast{position:fixed;top:calc(70px + env(safe-area-inset-top));left:50%;z-index:44;transform:translate(-50%,-30px) scale(.9);opacity:0;transition:.45s cubic-bezier(.2,.9,.2,1.2);pointer-events:none;
     display:flex;align-items:center;gap:12px;background:var(--indigo);color:var(--shell);padding:10px 18px 10px 10px;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.3);width:max-content;max-width:calc(100vw - 28px)}
   #toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
@@ -102,7 +105,8 @@
   #reward .in{padding:4px 22px calc(22px + env(safe-area-inset-bottom));text-align:center}
   #reward p{font-size:15px;line-height:1.5;color:#3d3a35;margin:0 0 14px}
   .coupon{border:2px dashed var(--terra);border-radius:18px;padding:16px;margin:8px 0 14px;background:#fffaf0}
-  .coupon .off{font-family:var(--serif);font-size:46px;font-weight:700;color:var(--terra);line-height:1}
+  .coupon .giftbig{width:56px;height:56px;margin:0 auto 6px;color:var(--terra);stroke-width:1.3}
+  .coupon .off{font-family:var(--serif);font-size:40px;font-weight:700;color:var(--terra);line-height:1}
   .coupon .code{font-size:22px;font-weight:700;letter-spacing:.18em;color:var(--indigo);margin-top:6px}
   .coupon small{display:block;color:#6b665e;font-size:12.5px;margin-top:6px}
   .demo{font-size:11px;color:#9a9388;margin-top:10px}
@@ -151,7 +155,7 @@
   <div class="eyebrow">NICOBAR TIDE</div>
   <h1>Every piece<br>has a story.</h1>
   <p>Point your camera at a Nicobar Tide tag and watch its story rise out of the paper.</p>
-  <div class="huntline"><svg class="i"><use href="#i-compass"/></svg><div><b>The Tide Hunt is on.</b> Solve three riddles, find the right tags in the store, and unlock 10% off.</div></div>
+  <div class="huntline" id="huntline"><svg class="i"><use href="#i-compass"/></svg><div><b>The Tide Hunt is on.</b> Solve three riddles, find the right pieces in the store, and unlock a surprise gift.</div></div>
   <button class="btn" id="startBtn">Allow camera &amp; start</button>
   <a class="btn ghost" href="tags.html">No tag nearby? Preview the tags</a>
   <div class="fine">No app needed · works best in good light</div>
@@ -188,7 +192,7 @@
   <div class="top"><button class="pill" id="wClose"><svg class="i"><use href="#i-close"/></svg>Back to tag</button><span class="pill brand" id="wTitle"></span></div>
   <div class="hint" id="wHint">Turn around slowly</div>
   <div class="bottom"><button class="side" id="wSelfie" aria-label="Selfie mode"><svg class="i"><use href="#i-selfie"/></svg></button><button class="shutter" id="wShot" aria-label="Take photo"></button><button class="side snd" id="wSound" aria-label="Sound"><svg class="i"><use href="#i-mute"/></svg></button></div>
-  <div class="flash" id="wFlash"></div>
+  <div class="bolt" id="wBolt"></div><div class="flash" id="wFlash"></div>
 </section>
 
 <section id="selfie" class="stage hidden">
@@ -197,7 +201,7 @@
   <div class="top"><button class="pill" id="sClose"><svg class="i"><use href="#i-close"/></svg>Back to tag</button><span class="pill brand" id="sMode">Selfie</span></div>
   <div class="hint" id="sHintTxt">Step back so your shoulders fit</div>
   <div class="bottom"><button class="side" id="s360" aria-label="Look around mode"><svg class="i"><use href="#i-360"/></svg></button><button class="shutter" id="sShot" aria-label="Take photo"></button><button class="side snd" id="sSound" aria-label="Sound"><svg class="i"><use href="#i-mute"/></svg></button></div>
-  <div class="flash" id="sFlash"></div>
+  <div class="bolt" id="sBolt"></div><div class="flash" id="sFlash"></div>
 </section>
 
 <section id="photo" class="panel hidden">
@@ -212,7 +216,7 @@
 <section id="hunt" class="panel hidden">
   <div class="card">
     <div class="eyeb">THE TIDE HUNT</div>
-    <h3>Three riddles. Three tags. 10% off.</h3>
+    <h3>Three riddles. Three tags. One surprise gift.</h3>
     <p class="sub">Each riddle describes a Nicobar piece in this store. Work out which one, find its tag and scan it to unlock the next riddle.</p>
     <div class="track" id="track"></div>
     <div class="riddle" id="riddleBox">
@@ -232,9 +236,8 @@
     <div class="in">
       <div class="eyeb">TIDE HUNT COMPLETE</div>
       <h3>You followed the tide.</h3>
-      <p>Three riddles, three stories, one treasure. Your reward for exploring the store:</p>
-      <div class="coupon"><div class="off">10% off</div><div class="code">TIDEHUNT10</div><small>Show this screen at the billing counter today.</small></div>
-      <button class="btn" id="copyCode">Copy code</button>
+      <p>Three riddles, three stories, one treasure. Thank you for exploring the store.</p>
+      <div class="coupon"><svg class="i giftbig"><use href="#i-gift"/></svg><div class="off">Surprise gift</div><div class="code">TIDE-GIFT</div><small>Show this screen at the billing counter to collect it.</small></div>
       <button class="btn sec" id="closeReward" style="margin-top:10px">Back to scanning</button>
       <div class="demo">Concept demo for a student project. Not a real Nicobar offer.</div>
     </div>
@@ -249,14 +252,19 @@ import * as THREE from 'three';
 import { MindARThree } from 'mindar-image-three';
 
 /* =============== content =============== */
+const BONUS_READY = true;   // flips on once the elephant + monsoon art is in and targets.mind has 5 tags
 const STORIES = [
   { id:'palm', name:'Quilted Palm Cushion Cover', short:'Island Night', eyebrow:'Home textiles', thumb:'palm_tag.jpg',
-    text:'Island evenings, sewn in thread. An embroidered palm that glows like the fireflies of a Nicobar night.', hint:'Tap to wake the fireflies' },
+    text:'Island evenings, sewn in thread. On Great Nicobar, sea turtles crawl up moonlit beaches like this one to nest.', hint:'Tap to wake the fireflies' },
   { id:'sindhu', name:'Sindhu Ambi Plate', short:'River at Sunset', eyebrow:'Rivers of India', thumb:'sindhu_tag.jpg',
     text:'The Sindhu has carried people, cities and rituals for thousands of years. Its ambi motif flows across this plate like water.', hint:'Tap to set the boat sailing' },
   { id:'sher', name:'Sher Planter', short:'Deep Forest', eyebrow:'Stoneware', thumb:'sher_tag.jpg',
     text:'“Sher” means tiger. A stoneware planter for the wild green corner of your home. Look closely, something is watching.', hint:'Tap the tiger' },
-];
+  { id:'elephant', bonus:true, name:'Gaja Serving Tray', short:'The Procession', eyebrow:'Bonus story · Serveware', thumb:'elephant_tag.jpg',
+    text:'“Gaja” means elephant. A brass-edged tray inspired by temple processions, marigolds and the slow sway of a decorated elephant.', hint:'Tap to ring the bells' },
+  { id:'monsoon', bonus:true, name:'Megh Mug', short:'First Rain', eyebrow:'Bonus story · Stoneware', thumb:'monsoon_tag.jpg',
+    text:'“Megh” means cloud. A stoneware mug for chai on the veranda while the first monsoon rain comes down.', hint:'Tap for thunder' },
+].filter(st => !st.bonus || BONUS_READY);
 const byId = id => STORIES.find(s => s.id===id);
 const RIDDLES = [
   { id:'palm', text:'When island nights fall and the fireflies glow,\nI rest on your sofa, stitched row after row.\nA tree with no roots grows across my face.\nFind me to set out on the chase.', hint:'Look for a cushion with a palm tree on it.' },
@@ -285,9 +293,16 @@ function plane(map, w, h, pivot='center', opts={}) {
   return new THREE.Mesh(g, m);
 }
 // animated sprite sheets cut from the wave videos
-const SHEETS = { loop:{ url:'wave_loop_sheet.webp', cols:8, rows:5, n:39, fps:12.5, ar:299/167 }, brk:{ url:'wave_break_sheet.webp', cols:8, rows:6, n:46, fps:12.5, ar:297/208 } };
+const SHEETS = { loop:{ url:'wave_loop_sheet.webp', cols:8, rows:5, n:39, fps:12.5, ar:299/167 }, brk:{ url:'wave_break_sheet.webp', cols:8, rows:6, n:46, fps:12.5, ar:297/208 },
+  turtle:{ url:'turtle_sheet.webp', cols:8, rows:4, n:31, fps:9, ar:313/181, pingpong:true },
+  elephant:{ url:'elephant_sheet.webp', cols:8, rows:5, n:39, fps:11, ar:307/239 },
+  peacock:{ url:'peacock_sheet.webp', cols:8, rows:6, n:46, fps:12.5, ar:275/228 } };
+// the peacock opens its fan once, then keeps shimmering the open fan
+const peacockFrame = k => k < 46 ? k : 30 + Math.abs(((k - 46) % 30) - 15);
+const AR_ = { toran:1600/470, arch:977/1185, boat:700/283, cloud1:1000/401, cloud2:819/375, cloud3:791/347 };
+function frameIdx(S, f){ f = Math.floor(f); if (S.pingpong){ const P = 2*S.n - 2; f = ((f % P) + P) % P; return f < S.n ? f : P - f; } return ((f % S.n) + S.n) % S.n; }
 function sheetTex(key){ const S = SHEETS[key]; const t = tex(S.url).clone(); t.needsUpdate = true; t.repeat.set(1/S.cols, 1/S.rows); t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.userData = { S }; return t; }
-function setFrame(t, f){ const S = t.userData.S; f = ((Math.floor(f) % S.n) + S.n) % S.n; t.offset.set((f % S.cols)/S.cols, 1 - (Math.floor(f/S.cols)+1)/S.rows); }
+function setFrame(t, f){ const S = t.userData.S; f = frameIdx(S, f); t.offset.set((f % S.cols)/S.cols, 1 - (Math.floor(f/S.cols)+1)/S.rows); }
 function canvasTex(c){ const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 function glowCanvas(inner='rgba(255,246,210,1)', mid='rgba(255,200,90,.55)', outer='rgba(255,180,60,0)') {
   const c = document.createElement('canvas'); c.width = c.height = 64;
@@ -299,6 +314,22 @@ const GLOWC = glowCanvas(), SPARKC = glowCanvas('rgba(255,255,255,1)','rgba(255,
 const GLOW = canvasTex(GLOWC), SPARK = canvasTex(SPARKC), WATER = canvasTex(WATERC), MOTE = canvasTex(MOTEC), FLAME = canvasTex(FLAMEC);
 function shadowTex(){ const c=document.createElement('canvas'); c.width=128; c.height=64; const x=c.getContext('2d'); const g=x.createRadialGradient(64,32,0,64,32,64); g.addColorStop(0,'rgba(0,0,0,.55)'); g.addColorStop(1,'rgba(0,0,0,0)'); x.setTransform(1,0,0,.5,0,16); x.fillStyle=g; x.fillRect(0,0,128,128); return canvasTex(c); }
 const SHADOW = shadowTex();
+function petalCanvas(){ const c=document.createElement('canvas'); c.width=32; c.height=32; const x=c.getContext('2d'); x.translate(16,16); x.rotate(.6);
+  const g=x.createRadialGradient(0,0,1,0,0,13); g.addColorStop(0,'#ffcf4a'); g.addColorStop(1,'#f07a12'); x.fillStyle=g; x.beginPath(); x.ellipse(0,0,13,7,0,0,Math.PI*2); x.fill(); return c; }
+const PETALC = petalCanvas(), PETAL = canvasTex(PETALC);
+function ringCanvas(){ const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d'); x.strokeStyle='rgba(225,240,255,.9)'; x.lineWidth=2.5; x.beginPath(); x.arc(32,32,26,0,Math.PI*2); x.stroke(); x.strokeStyle='rgba(225,240,255,.45)'; x.lineWidth=1.5; x.beginPath(); x.arc(32,32,15,0,Math.PI*2); x.stroke(); return c; }
+const RING = canvasTex(ringCanvas());
+// falling rain as short line segments
+function makeRain(n, box, color=0xd7e8ff, opacity=.55){
+  const pos = new Float32Array(n*6), sp = new Float32Array(n);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const m = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color, transparent:true, opacity, depthWrite:false }));
+  const reset = (i, top) => { const [x, y, z] = box(top); pos[i*6]=x; pos[i*6+1]=y; pos[i*6+2]=z; sp[i]=.8+Math.random()*.5; };
+  for (let i=0;i<n;i++) reset(i, false);
+  m.userData.step = (dt, len, speed, slant, floor) => { for (let i=0;i<n;i++){ let y = pos[i*6+1] - dt*speed*sp[i]; pos[i*6] += dt*slant*speed*sp[i]; if (y < floor) { reset(i, true); y = pos[i*6+1]; } pos[i*6+1] = y;
+    pos[i*6+3] = pos[i*6] - slant*len; pos[i*6+4] = y + len; pos[i*6+5] = pos[i*6+2]; } g.attributes.position.needsUpdate = true; };
+  m.frustumCulled = false; return m;
+}
 function moonCanvas(){ const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'); const g=x.createRadialGradient(128,128,30,128,128,128); g.addColorStop(0,'rgba(255,240,205,.45)'); g.addColorStop(1,'rgba(255,240,205,0)'); x.fillStyle=g; x.fillRect(0,0,256,256);
   x.fillStyle='#fff3d1'; x.beginPath(); x.arc(128,128,46,0,Math.PI*2); x.fill(); x.globalCompositeOperation='destination-out'; x.beginPath(); x.arc(147,113,42,0,Math.PI*2); x.fill(); return c; }
 const MOONC = moonCanvas(), MOON = canvasTex(MOONC);
@@ -309,7 +340,7 @@ function radialAlpha(inner=.55){ const c=document.createElement('canvas'); c.wid
 
 /* =============== sound (synthesised) =============== */
 let actx = null, master = null, soundOn = false;
-function audioInit(){ if (actx) return; actx = new (window.AudioContext||window.webkitAudioContext)(); master = actx.createGain(); master.gain.value = 0; master.connect(actx.destination); }
+function audioInit(){ if (actx) return; actx = new (window.AudioContext||window.webkitAudioContext)(); master = actx.createGain(); master.gain.value = 0; master.connect(actx.destination); loadSounds(); }
 function setSound(on){ soundOn = on; audioInit(); actx.resume(); master.gain.setTargetAtTime(on?0.9:0, actx.currentTime, .05); document.querySelectorAll('.snd').forEach(b => b.innerHTML = icon(on?'sound':'mute')); }
 let NB = null;
 function noiseBuf(){ const b = actx.createBuffer(1, actx.sampleRate*2, actx.sampleRate); const d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; return b; }
@@ -328,15 +359,36 @@ const SFX = {
     [55,82,110].forEach(f=>{ const o=actx.createOscillator(); o.type='sawtooth'; o.frequency.setValueAtTime(f,t); o.frequency.linearRampToValueAtTime(f*1.15,t+.35); o.frequency.linearRampToValueAtTime(f*.85,t+1.3); o.connect(trem); o.start(t); o.stop(t+1.5); });
     trem.connect(lp).connect(g).connect(master); lfo.start(t); lfo.stop(t+1.5); noise(t,1.1,400,.6,.2); },
 };
-SFX.for = id => id==='palm' ? SFX.chime() : id==='sindhu' ? SFX.splash() : SFX.growl();
-let ambTimer = null;
+SFX.trumpet = function(){ if(!actx) return; const t=actx.currentTime; const bp=actx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=900; bp.Q.value=1.2;
+  const g=actx.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.35,t+.12); g.gain.setValueAtTime(.35,t+.9); g.gain.exponentialRampToValueAtTime(.001,t+1.5);
+  const vib=actx.createOscillator(), vg=actx.createGain(); vib.frequency.value=7; vg.gain.value=18; vib.connect(vg);
+  [1,1.5,2.01].forEach(m => { const o=actx.createOscillator(); o.type='sawtooth'; o.frequency.setValueAtTime(330*m,t); o.frequency.linearRampToValueAtTime(560*m,t+.25); o.frequency.linearRampToValueAtTime(480*m,t+1.2); vg.connect(o.frequency); o.connect(bp); o.start(t); o.stop(t+1.6); });
+  bp.connect(g).connect(master); vib.start(t); vib.stop(t+1.6); noise(t,1.3,1200,.8,.08); };
+SFX.bells = function(){ if(!actx) return; const t=actx.currentTime; [1568,2093,1760,2349,1975].forEach((f,i) => { tone(f,t+i*.09,1.6,'triangle',.07); tone(f*2.76,t+i*.09,.6,'sine',.02); }); };
+SFX.thunder = function(){ if(!actx) return; const t=actx.currentTime; noise(t,.25,1800,.5,.35,'bandpass'); noise(t+.05,3.2,120,.7,.7,'lowpass',.3); noise(t+.6,2.4,70,.7,.5,'lowpass',.4); };
+SFX.for = id => id==='palm' ? SFX.chime() : id==='sindhu' ? SFX.splash() : id==='sher' ? SFX.growl() : id==='elephant' ? (SFX.file('elephant') || SFX.trumpet()) : SFX.thunder();
+
+/* recorded sound: drop these mp3s into the site and they replace the synthesised versions */
+const SOUND_FILES = { palm:'night_beach.mp3', sindhu:'river.mp3', sher:'jungle.mp3', elephant:'procession.mp3', monsoon:'rain.mp3', 'fx-elephant':'elephant.mp3', 'fx-tiger':'tiger.mp3' };
+const BUF = {};
+function loadSounds(){ Object.entries(SOUND_FILES).forEach(([k, f]) => fetch('' + f).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => new Promise((res, rej) => actx.decodeAudioData(a, res, rej))).then(b => { BUF[k] = b; }).catch(() => {})); }
+SFX.file = function(k){ const b = BUF['fx-' + k]; if (!actx || !b) return false; const s=actx.createBufferSource(); s.buffer=b; const g=actx.createGain(); g.gain.value=.9; s.connect(g).connect(master); s.start(); return true; };
+const growlSynth = SFX.growl; SFX.growl = () => SFX.file('tiger') || growlSynth();
+
+let ambTimer = null, ambSrc = null, rainNode = null;
+function stopLoops(){ if (ambSrc){ const { src, g } = ambSrc; g.gain.setTargetAtTime(0, actx.currentTime, .3); setTimeout(() => { try { src.stop(); } catch(e){} }, 1200); ambSrc = null; }
+  if (rainNode){ const { src, g } = rainNode; g.gain.setTargetAtTime(0, actx.currentTime, .3); setTimeout(() => { try { src.stop(); } catch(e){} }, 1200); rainNode = null; } }
 function ambient(id){
-  clearInterval(ambTimer); ambTimer = null; if (!id) return;
+  clearInterval(ambTimer); ambTimer = null; if (actx) stopLoops(); if (!id || !actx) return;
+  if (BUF[id]){ const src = actx.createBufferSource(); src.buffer = BUF[id]; src.loop = true; const g = actx.createGain(); g.gain.value = 0; g.gain.setTargetAtTime(.75, actx.currentTime, .5); src.connect(g).connect(master); src.start(); ambSrc = { src, g }; return; }
+  if (id==='monsoon'){ NB = NB||noiseBuf(); const src = actx.createBufferSource(); src.buffer = NB; src.loop = true; const f = actx.createBiquadFilter(); f.type='bandpass'; f.frequency.value = 2400; f.Q.value = .35; const g = actx.createGain(); g.gain.value = 0; g.gain.setTargetAtTime(.22, actx.currentTime, .6); src.connect(f).connect(g).connect(master); src.start(); rainNode = { src, g }; }
   let n = 0;
   const run = () => { if (!actx || !soundOn) return; const t = actx.currentTime; n++;
     if (id==='palm'){ if (n%4===1) SFX.wave(); for(let i=0;i<3;i++) tone(4300+Math.random()*300, t+i*.06, .05, 'sine', .03); }
     if (id==='sindhu'){ noise(t, 1.6, 500+Math.random()*300, .5, .07, 'lowpass'); if (Math.random()<.25) tone([392,440,523][(Math.random()*3)|0], t+.2, 2, 'sine', .035); }
     if (id==='sher'){ if (Math.random()<.6){ const o=tone(2200,t,.25,'sine',.05); o.frequency.exponentialRampToValueAtTime(3400,t+.2); } noise(t,1.2,1800,.3,.02,'bandpass',.4); }
+    if (id==='elephant'){ [0,.22,.45,.56].forEach((d,i) => { const o=tone(i%2?95:70, t+d, .3, 'sine', .22); o.frequency.exponentialRampToValueAtTime(45, t+d+.25); }); if (n%3===0) tone([1568,1760,2093][(Math.random()*3)|0], t+.1, 1.4, 'triangle', .04); }
+    if (id==='monsoon'){ for (let i=0;i<4;i++) tone(1800+Math.random()*2200, t+Math.random()*.8, .03, 'sine', .025); if (Math.random()<.08) SFX.thunder(); }
   };
   run(); ambTimer = setInterval(run, 900);
 }
@@ -363,18 +415,20 @@ function renderHunt(){
   RIDDLES.forEach((r,i) => { tr += `<div class="st ${i<h.solved?'done':i===h.solved?'now':''}">${i<h.solved?icon('check'):i+1}</div><div class="ln ${i<h.solved?'done':''}"></div>`; });
   tr += `<div class="st gift ${h.solved>=3?'open':''}">${icon('gift')}</div>`;
   $('#track').innerHTML = tr;
-  if (h.solved >= 3){ $('#rNum').textContent = 'ALL RIDDLES SOLVED'; $('#rText').textContent = 'You found all three pieces.\nYour 10% reward is waiting.'; $('#hintBtn').textContent = 'Open my reward'; $('#rHint').classList.add('hidden'); }
+  if (h.solved >= 3){ $('#rNum').textContent = 'ALL RIDDLES SOLVED'; $('#rText').textContent = 'You found all three pieces.\nYour surprise gift is waiting.'; $('#hintBtn').textContent = 'Open my gift'; $('#rHint').classList.add('hidden'); }
   else { const r = RIDDLES[h.solved]; $('#rNum').textContent = `RIDDLE ${h.solved+1} OF 3`; $('#rText').textContent = r.text; $('#hintBtn').textContent = 'Need a hint?'; $('#rHint').textContent = 'Hint: ' + r.hint; $('#rHint').classList.add('hidden'); }
 }
 function openHunt(){ const h = getHunt(); if (!h.seen){ h.seen = true; setHunt(h); } $('#huntBtn').classList.remove('pulse'); renderHunt(); $('#hunt').classList.remove('hidden'); }
 function openReward(){ $('#hunt').classList.add('hidden'); $('#reward').classList.remove('hidden'); confetti(); if (soundOn) SFX.win(); }
 function huntScan(id){
-  const h = getHunt(); if (h.solved >= 3) return;
+  const h = getHunt(); const st = byId(id);
+  if (st && st.bonus){ if (h.seen) toast(st.thumb, 'You found a bonus story', 'It isn’t on the hunt. Enjoy it!', 3200); return; }
+  if (h.solved >= 3) return;
   const want = RIDDLES[h.solved].id;
   if (id === want){
     h.solved++; h.seen = true; setHunt(h); renderHunt(); if (soundOn) SFX.chime();
     if (h.solved < 3) toast('check', `Riddle ${h.solved} solved!`, 'Riddle ' + (h.solved+1) + ' is unlocked. Tap Tide Hunt to read it.', 4200);
-    else { toast('gift', 'All three riddles solved!', 'Your reward is unlocked.', 3000); setTimeout(() => { if (!world.on && !selfie.on) openReward(); }, 2600); }
+    else { toast('gift', 'All three riddles solved!', 'Your surprise gift is unlocked.', 3000); setTimeout(() => { if (!world.on && !selfie.on) openReward(); }, 2600); }
   } else if (h.seen) {
     toast(byId(id).thumb, 'Lovely story, wrong riddle', `This isn’t the answer to riddle ${h.solved+1}. Keep looking!`, 3600);
   }
@@ -386,7 +440,6 @@ $('#hintBtn').onclick = () => { if (getHunt().solved >= 3) return openReward(); 
 $('#resetBtn').onclick = () => { setHunt({ solved:0, seen:true }); renderHunt(); };
 $('#closeReward').onclick = () => $('#reward').classList.add('hidden');
 $('#reward').onclick = e => { if (e.target.id==='reward') $('#reward').classList.add('hidden'); };
-$('#copyCode').onclick = async () => { try { await navigator.clipboard.writeText('TIDEHUNT10'); $('#copyCode').textContent = 'Copied'; } catch(e){ $('#copyCode').textContent = 'Code: TIDEHUNT10'; } };
 renderHunt();
 if (getHunt().seen) $('#huntBtn').classList.remove('pulse');
 
@@ -418,36 +471,37 @@ function buildCommon(root){
 }
 
 function buildPalm(root){
-  // Island Night: pop-up palm, a moon rising over the tag, waves rolling out of the bottom
+  // Island Night: pop-up palm, a moon rising over the tag, a sea turtle crawling out along the bottom
   const tree = plane('palm_tree.webp', 1.02, 1.58, 'bottom'); tree.position.set(.02, -.62, .03); tree.renderOrder = 5; root.add(tree);
   const tsh = addShadow(root, .02, -.6, .7);
   const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map:MOON, transparent:true, depthWrite:false, opacity:0 })); moon.scale.set(.5,.5,1); moon.renderOrder = 3; root.add(moon);
-  const waveB = plane(sheetTex('loop'), 1.15, 1.15/SHEETS.loop.ar, 'bottom'); waveB.position.set(.05, -.86, .16); waveB.renderOrder = 7; root.add(waveB);
-  const waveF = plane(sheetTex('loop'), 1.4, 1.4/SHEETS.loop.ar, 'bottom'); waveF.position.set(0, -1.0, .34); waveF.renderOrder = 8; root.add(waveF);
+  const turtles = [[.62, 0], [.2, .17]].map(([w, lag], i) => { const m = plane(sheetTex('turtle'), w, w/SHEETS.turtle.ar, 'bottom'); m.renderOrder = 8 + i; root.add(m);
+    const sh = addShadow(root, 0, 0, w*.9); sh.renderOrder = 7; return { m, sh, w, lag, ph:i*7 }; });
   const flies = [];
   for (let i=0;i<50;i++){ const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:GLOW, color:0xffd27a, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:0 }));
     s.userData = { b:new THREE.Vector3((Math.random()-.5)*1.4, -.45+Math.random()*1.6, .03+Math.random()*.75), ph:Math.random()*6.28, sp:.6+Math.random()*1.2, sz:.03+Math.random()*.04, off:new THREE.Vector3(), v:new THREE.Vector3(), en:0 };
     s.renderOrder = 12; root.add(s); flies.push(s); }
-  let flyK = 0, waveK = 0, splash = 0;
+  let flyK = 0, crawlK = 0, hurry = 0, walk = 0;
   const enter = [
     { d:.7, dur:1.3, e:E.out, f:k => { tree.rotation.x = lerp(1.45, .22, k); tree.material.opacity = clamp(k*4); tsh.material.opacity = k*.8; } },
     { d:1.0, dur:1.6, e:E.out, f:k => { moon.position.set(.33, lerp(.45, .9, k), .25); moon.material.opacity = k; } },
-    { d:1.2, dur:1.2, e:E.out, f:k => { waveK = k; } },
+    { d:1.4, dur:.8, e:E.out, f:k => { crawlK = k; } },
     { d:1.8, dur:1.4, e:E.out, f:k => { flyK = k; } },
   ];
   function update(t, dt){
-    const roll = Math.sin(t*1.3), roll2 = Math.sin(t*1.3 + 1.7);
-    setFrame(waveF.material.map, t*SHEETS.loop.fps*(1+splash)); setFrame(waveB.material.map, t*SHEETS.loop.fps*.85 + 19);
-    waveF.position.y = lerp(-1.35, -1.0, waveK) + roll*.012; waveF.position.x = Math.sin(t*.4)*.03; waveF.scale.set(1, Math.max(waveK,.001)*(1 + splash*.12), 1); waveF.material.opacity = clamp(waveK*3);
-    waveB.position.y = lerp(-1.1, -.84, waveK) + roll2*.01; waveB.position.x = .1 - Math.sin(t*.35)*.03; waveB.scale.set(-1, Math.max(waveK,.001), 1); waveB.material.opacity = clamp(waveK*3)*.95;
-    splash *= .95;
+    // the turtle (and two hatchlings) crawl across the bottom of the tag, left to right, then start again
+    hurry *= .985; const sp = 1 + hurry*2; if (crawlK > 0) walk += dt*sp/11;
+    turtles.forEach(o => { const k = ((walk - o.lag) % 1 + 1) % 1, x = lerp(-.95, .95, k);
+      o.m.position.set(x, -.42 + (o.lag ? .02 : 0), .38 + o.lag*.25); o.sh.position.set(x + o.w*.05, -.41, .37 + o.lag*.25);
+      const a = (walk - o.lag) < 0 ? 0 : clamp(Math.min(k, 1-k)*9) * crawlK; o.m.material.opacity = a; o.sh.material.opacity = a*.6;
+      setFrame(o.m.material.map, t*SHEETS.turtle.fps*sp*(o.lag ? 1.5 : 1) + o.ph); });
     flies.forEach(s => { const u = s.userData;
       u.off.addScaledVector(u.v, dt*u.en); u.en *= .965; u.off.multiplyScalar(.985);
       s.position.set(u.b.x + Math.sin(t*u.sp+u.ph)*.05 + u.off.x, lerp(-.6, u.b.y, flyK) + Math.cos(t*u.sp*.8+u.ph)*.06 + u.off.y, lerp(.02, u.b.z, flyK) + Math.sin(t*.5+u.ph)*.04 + u.off.z);
       const tw = .45 + .55*Math.max(0, Math.sin(t*2.4*u.sp+u.ph));
       s.material.opacity = flyK * clamp(tw + u.en*1.2); const z = u.sz * (1 + u.en*1.6); s.scale.set(z, z, 1); });
   }
-  function tap(){ splash = 1; flies.forEach(s => { const u = s.userData; u.v.set(u.b.x+(Math.random()-.5)*.6, u.b.y-.2+(Math.random()-.5)*.6, .3+Math.random()*.6).normalize().multiplyScalar(1.2+Math.random()*1.2); u.en = 1; }); SFX.chime(); }
+  function tap(){ hurry = 1; flies.forEach(s => { const u = s.userData; u.v.set(u.b.x+(Math.random()-.5)*.6, u.b.y-.2+(Math.random()-.5)*.6, .3+Math.random()*.6).normalize().multiplyScalar(1.2+Math.random()*1.2); u.en = 1; }); SFX.chime(); }
   return { enter, update, tap };
 }
 
@@ -514,6 +568,60 @@ function buildSher(root){
   return { enter, update, tap };
 }
 
+function buildElephant(root){
+  // The Procession: a marigold toran drops over the tag, an elephant walks across, petals fall
+  const toran = plane('toran.webp', 1.15, 1.15/AR_.toran, 'top'); toran.position.set(0, .8, .06); toran.renderOrder = 9; root.add(toran);
+  const el = plane(sheetTex('elephant'), .82, .82/SHEETS.elephant.ar, 'bottom'); el.renderOrder = 8; root.add(el);
+  const esh = addShadow(root, 0, 0, .7);
+  const petals = [];
+  for (let i=0;i<46;i++){ const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:PETAL, transparent:true, depthWrite:false, opacity:0 }));
+    s.userData = { x:(Math.random()-.5)*1.3, y:Math.random()*1.8-.8, z:.05+Math.random()*.6, v:.12+Math.random()*.15, ph:Math.random()*6, sz:.03+Math.random()*.025 }; s.renderOrder = 12; root.add(s); petals.push(s); }
+  let drop = 0, walkK = 0, petalK = 0, swing = 0, walk = .25, hurry = 0;
+  const enter = [
+    { d:.6, dur:1.1, e:E.back, f:k => { drop = k; } },
+    { d:1.1, dur:.8, e:E.out, f:k => { walkK = k; } },
+    { d:1.4, dur:1.5, e:E.out, f:k => { petalK = k; } },
+  ];
+  function update(t, dt){
+    swing *= .97; hurry *= .985;
+    toran.rotation.x = lerp(-1.4, 0, drop) + Math.sin(t*2.2)*.04*(1+swing*4); toran.rotation.z = Math.sin(t*1.7)*.02*(1+swing*5); toran.material.opacity = clamp(drop*3);
+    const sp = 1 + hurry*1.5; if (walkK > 0) walk += dt*sp/13; const k = walk % 1, x = lerp(-.95, .95, k);
+    el.position.set(x, -.42, .36); esh.position.set(x, -.41, .35); const a = clamp(Math.min(k, 1-k)*9)*walkK; el.material.opacity = a; esh.material.opacity = a*.6;
+    setFrame(el.material.map, t*SHEETS.elephant.fps*sp);
+    petals.forEach(p => { const u = p.userData; u.y -= dt*u.v*(1+swing*2); if (u.y < -.85) { u.y = .9 + Math.random()*.3; u.x = (Math.random()-.5)*1.3; }
+      p.position.set(u.x + Math.sin(t*1.3+u.ph)*.06, u.y, u.z); p.material.rotation = t*1.5 + u.ph; p.material.opacity = petalK*.95; p.scale.set(u.sz, u.sz, 1); });
+  }
+  function tap(){ swing = 1; hurry = 1; SFX.bells(); setTimeout(() => SFX.file('elephant') || SFX.trumpet(), 250); }
+  return { enter, update, tap };
+}
+
+function buildMonsoon(root){
+  // First Rain: clouds roll out of the tag, rain falls over it, a peacock opens its fan, a paper boat floats
+  const clouds = [['cloud1', .95, 0, .98, .22], ['cloud2', .62, -.42, .86, .1], ['cloud3', .62, .44, .9, .34]].map(([n, w, x, y, z]) => { const m = plane('' + n + '.webp', w, w/AR_[n]); m.position.set(x, y, z); m.renderOrder = 10; root.add(m); return { m, x, y, ph:Math.random()*6 }; });
+  const rain = makeRain(160, top => [(Math.random()-.5)*1.3, top ? .85 : -.75 + Math.random()*1.6, .05 + Math.random()*.55]); rain.renderOrder = 11; rain.material.opacity = 0; root.add(rain);
+  const pea = plane(sheetTex('peacock'), .62, .62/SHEETS.peacock.ar, 'bottom'); pea.position.set(.26, -.74, .22); pea.renderOrder = 8; root.add(pea);
+  const psh = addShadow(root, .26, -.73, .5);
+  const boat = plane('paper_boat.webp', .34, .34/AR_.boat, 'bottom'); boat.renderOrder = 9; root.add(boat);
+  const bolt = plane(GLOW, 2.4, 2.4, 'center', { blending:THREE.AdditiveBlending, opacity:0, color:0xdde8ff }); bolt.position.z = .3; bolt.renderOrder = 15; root.add(bolt);
+  let cloudK = 0, rainK = 0, open = -1, flashK = 0, nextBolt = 6;
+  const enter = [
+    { d:.6, dur:1.2, e:E.back, f:k => { cloudK = k; } },
+    { d:1.3, dur:1, e:E.out, f:k => { rainK = k; pea.material.opacity = clamp(k*2); psh.material.opacity = k*.6; boat.material.opacity = k; } },
+  ];
+  function strike(){ flashK = 1; SFX.thunder(); }
+  function update(t, dt){
+    clouds.forEach((c, i) => { const k = Math.max(cloudK, .001); c.m.scale.set(k, k, 1); c.m.position.set(c.x + Math.sin(t*.3 + c.ph)*.05, lerp(.2, c.y, cloudK) + Math.sin(t*.5+c.ph)*.01, c.m.position.z); c.m.material.opacity = clamp(cloudK*2); });
+    rain.material.opacity = rainK*.6; rain.userData.step(dt, .09, 2.4, .12, -.78);
+    if (open < 0 && rainK > .9) open = 0;
+    if (open >= 0) open += dt*SHEETS.peacock.fps; setFrame(pea.material.map, peacockFrame(Math.max(0, open)));
+    boat.position.set(-.3 + Math.sin(t*.35)*.18, -.72 + Math.sin(t*2.1)*.01, .45); boat.rotation.z = Math.sin(t*1.8)*.06;
+    if (rainK > .9 && t > nextBolt) { strike(); nextBolt = t + 7 + Math.random()*6; }
+    flashK *= .88; bolt.material.opacity = flashK > .02 ? flashK*(Math.sin(t*60) > 0 ? .9 : .4) : 0;
+  }
+  function tap(){ strike(); if (open > 46) open = 46; }
+  return { enter, update, tap };
+}
+
 /* =============== tag AR (MindAR) =============== */
 let mind = null, active = null, lastStory = null, arRunning = false;
 const scenes = [];
@@ -526,11 +634,11 @@ async function startAR(){
   if (!mind){
     mind = new MindARThree({ container: $('#ar'), imageTargetSrc: 'targets.mind', maxTrack: 1, uiLoading:'no', uiScanning:'no', uiError:'no', filterMinCF: .0001, filterBeta: .004, missTolerance: 8, warmupTolerance: 3 });
     mind.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    const builders = [buildPalm, buildSindhu, buildSher];
+    const builders = { palm:buildPalm, sindhu:buildSindhu, sher:buildSher, elephant:buildElephant, monsoon:buildMonsoon };
     STORIES.forEach((st, i) => {
       const anchor = mind.addAnchor(i);
       const root = new THREE.Group(); root.visible = false; anchor.group.add(root);
-      const sc = builders[i](root);
+      const sc = builders[st.id](root);
       const S = { st, root, items:[...buildCommon(root), ...sc.enter], update: sc.update, tap: sc.tap, t0: 0, shimmered:false, found:false };
       S.items.forEach(it => it.f(0));
       anchor.onTargetFound = () => {
@@ -658,31 +766,30 @@ const world = { on:false };
     const ac = document.createElement('canvas'); ac.width = 4; ac.height = 256; const ax = ac.getContext('2d'); const ag = ax.createLinearGradient(0,0,0,256); ag.addColorStop(0,'#000'); ag.addColorStop(.06,'#fff'); ag.addColorStop(.85,'#fff'); ag.addColorStop(1,'#000'); ax.fillStyle = ag; ax.fillRect(0,0,4,256);
     const sea = add(new THREE.Mesh(new THREE.PlaneGeometry(46, 30), new THREE.MeshBasicMaterial({ map:st, alphaMap:new THREE.CanvasTexture(ac), transparent:true, depthWrite:false })));
     sea.rotation.x = -Math.PI/2; sea.position.set(0, FLOOR+.01, -(2.6+15)); sea.renderOrder = -1;
-    // rolling waves that travel in toward the shore and break
-    const waves = [];
-    for (let i=0;i<5;i++){ const w = add(plane(sheetTex('brk'), 2.5, 2.5/SHEETS.brk.ar, 'bottom')); w.userData = { yaw:-30 + i*15 + (Math.random()-.5)*8, phase:i/5, mirror:i%2 }; waves.push(w); }
+    // a sea turtle and her hatchlings crawl across the sand toward the water
+    const turtles = [[1.45, 0], [.42, .07]].map(([w, lag], i) => { const m = add(plane(sheetTex('turtle'), w, w/SHEETS.turtle.ar, 'bottom')); m.renderOrder = 3;
+      const sh = add(plane(SHADOW, w*.9, w*.3)); sh.rotation.x = -Math.PI/2; sh.renderOrder = 2; return { m, sh, lag, off:(i ? (i%2 ? -.35 : .35) : 0), ph:i*7 }; });
     // palms along the shore and behind you
     for (let i=0;i<10;i++){ const a = 50 + i*26 + (Math.random()-.5)*8; place('palm_tree.webp', 2.3, 3.6, a, FLOOR, 3.6 + (i%3)*.9, { mirror:i%2 }); }
     place('palm_tree.webp', 2.6, 4, -62, FLOOR, 4.4); place('palm_tree.webp', 2.4, 3.8, 60, FLOOR, 4.8, { mirror:true });
     const moon = add(new THREE.Sprite(new THREE.SpriteMaterial({ map:MOON, transparent:true, depthWrite:false }))); moon.position.set(...(() => { const [x,z] = ring(14, 14); return [x, 4.2, z]; })()); moon.scale.set(3.4, 3.4, 1);
     const stars = sprites(60, SPARK, 0xf3f6ff, () => ({ b:(() => { const v = randRing(10, 14, 2.5, 9); return v; })(), ph:Math.random()*6, sp:.2+Math.random()*.4, sz:.05+Math.random()*.07, base:.2 }));
     const flies = sprites(70, GLOW, 0xffd27a, () => ({ b:randRing(1.2, 5, -1.1, 1.8), ph:Math.random()*6, sp:.4+Math.random(), sz:.05+Math.random()*.07 }));
-    let energy = 0, surge = 0;
+    let energy = 0, surge = 0, walk = 0;
     updaters.push((t, dt) => {
       st.offset.y = (t*.012) % 1; st.offset.x = Math.sin(t*.1)*.02;
-      waves.forEach(w => { const u = w.userData; const k = ((t/9 + u.phase) + surge*.0) % 1; // 0 far -> 1 at the shore
-        const dist = lerp(15, 4.3, E.out(k)); const [x, z] = ring(u.yaw, dist); w.position.set(x, FLOOR - .2, z); w.lookAt(0, w.position.y, 0);
-        // swell gently while far away, then play the full break as it reaches the shore (about the video's real speed)
-        const swell = Math.floor(t*SHEETS.brk.fps + u.phase*20) % 18; const f = k < .6 ? (swell < 9 ? swell : 17 - swell) : 8 + (k-.6)/.4*37;
-        setFrame(w.material.map, f);
-        w.scale.set(u.mirror ? -1 : 1, 1 + surge*.15, 1);
-        w.material.opacity = clamp(k*5) * clamp((1-k)*10); });
+      const sp = 1 + surge*2; walk += dt*sp/20;
+      turtles.forEach(o => { const k = ((walk - o.lag) % 1 + 1) % 1;   // 0 = left on the sand, 1 = reaching the water
+        const yaw = lerp(-62, 48, k), dist = lerp(2.5, 3.9, k) + o.off; const [x, z] = ring(yaw, dist);
+        o.m.position.set(x, FLOOR, z); o.m.lookAt(0, FLOOR, 0); o.sh.position.set(x, FLOOR + .01, z);
+        const a = (walk - o.lag) < 0 ? 0 : clamp(Math.min(k, 1-k)*10); o.m.material.opacity = a; o.sh.material.opacity = a*.5;
+        setFrame(o.m.material.map, t*SHEETS.turtle.fps*sp*(o.lag ? 1.6 : 1) + o.ph); });
       energy *= .97; surge *= .96;
       floaters(flies, t, energy); floaters(stars, t, 0);
       moon.material.opacity = .95 + Math.sin(t*.8)*.05;
     });
-    tapFns.push(() => { energy = 1; surge = 1; flies.forEach(s => s.userData.v = new THREE.Vector3(Math.random()-.5, Math.random()-.3, Math.random()-.5).normalize().multiplyScalar(1.5)); SFX.wave(); SFX.chime(); });
-    return 'Turn around slowly';
+    tapFns.push(() => { energy = 1; surge = 1; flies.forEach(s => s.userData.v = new THREE.Vector3(Math.random()-.5, Math.random()-.3, Math.random()-.5).normalize().multiplyScalar(1.5)); SFX.chime(); });
+    return 'Look down: a turtle is heading for the sea';
   }
 
   /* ---------- RIVER AT SUNSET: the floor becomes water, lotuses, lamps, temples ---------- */
@@ -748,14 +855,77 @@ const world = { on:false };
     return 'Turn around slowly';
   }
 
+  /* ---------- THE PROCESSION: palace courtyard, arches, torans, an elephant walking around you ---------- */
+  function buildProcession(){
+    floorDisc('courtyard.jpg', 7, 3, FLOOR, 1, .55);
+    for (let i=0;i<8;i++){ const a = i*45 + 22.5; place('palace_arch.webp', 3.6, 3.6/AR_.arch, a, FLOOR, 6.4); }
+    const torans = [0, 90, 180, 270].map(a => { const w = 3.2, h = w/AR_.toran; const m = place('toran.webp', w, h, a, 1.75 - h, 3.4); m.userData.y = m.position.y; return m; });
+    const lamps = sprites(16, FLAME, 0xffd08a, i => ({ b:(() => { const a = THREE.MathUtils.degToRad(i*22.5); return new THREE.Vector3(Math.sin(a)*5.2, .9 + (i%2)*.5, -Math.cos(a)*5.2); })(), ph:Math.random()*6, sp:.2, sz:.35, base:.6 }));
+    const el = add(plane(sheetTex('elephant'), 2.7, 2.7/SHEETS.elephant.ar, 'bottom')); el.renderOrder = 3;
+    const esh = add(plane(SHADOW, 2.4, .6)); esh.rotation.x = -Math.PI/2; esh.material.opacity = .55;
+    const petals = sprites(140, PETAL, 0xffffff, () => ({ b:randRing(.6, 5.5, FLOOR, 3), ph:Math.random()*6, sp:.3+Math.random()*.5, sz:.07+Math.random()*.05, base:.9 }));
+    petals.forEach(p => { p.material.blending = THREE.NormalBlending; p.userData.v = .25 + Math.random()*.3; });
+    let ang = -40, energy = 0, swing = 0, trumpeted = false;
+    updaters.push((t, dt) => {
+      energy *= .97; swing *= .97;
+      ang += dt*(8 + energy*14); const [x, z] = ring(ang, 4.3);
+      el.position.set(x, FLOOR, z); el.lookAt(0, FLOOR, 0); esh.position.set(x, FLOOR + .01, z);
+      setFrame(el.material.map, t*SHEETS.elephant.fps*(1 + energy*.8));
+      torans.forEach((m, i) => { m.position.y = m.userData.y + Math.sin(t*1.6 + i)*.02*(1 + swing*4); m.rotation.z = Math.sin(t*1.3 + i)*.015*(1 + swing*4); });
+      petals.forEach(p => { const u = p.userData; u.b.y -= dt*u.v*(1 + energy*2); if (u.b.y < FLOOR) { u.b.copy(randRing(.6, 5.5, 2.6, 3.2)); }
+        p.position.set(u.b.x + Math.sin(t*u.sp + u.ph)*.25, u.b.y, u.b.z + Math.cos(t*u.sp + u.ph)*.25); p.material.rotation = t*1.2 + u.ph; p.material.opacity = .95; p.scale.set(u.sz, u.sz, 1); });
+      floaters(lamps, t, 0);
+      const wp = el.position.clone(); const f = new THREE.Vector3(0,0,-1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()));
+      const seen = f.angleTo(wp.normalize()) < .45;
+      if (seen && !trumpeted){ trumpeted = true; SFX.file('elephant') || SFX.trumpet(); $('#wHint').style.opacity = 0; }
+      if (!seen && trumpeted && Math.random() < .002) trumpeted = false;
+    });
+    tapFns.push(() => { energy = 1; swing = 1; SFX.bells(); setTimeout(() => SFX.file('elephant') || SFX.trumpet(), 200); });
+    return 'Turn around: the procession is passing';
+  }
+
+  /* ---------- FIRST RAIN: wet earth, puddles, rain all around, a peacock, paper boats ---------- */
+  function buildRain(){
+    floorDisc('wet_ground.jpg', 7, 4, FLOOR, 1, .55);
+    const cl = [];
+    for (let i=0;i<12;i++){ const n = 'cloud' + (1 + i%3), a = i*30 + Math.random()*12, d = 6 + Math.random()*3, w = 5 + Math.random()*2.5;
+      const m = place('' + n + '.webp', w, w/AR_[n], a, 3 + Math.random()*1.8, d, { mirror:i%2 }); m.userData.a = a; m.userData.d = d; cl.push(m); }
+    const rain = add(makeRain(900, top => { const v = randRing(.5, 7, top ? 4.5 : FLOOR, 4.5); return [v.x, v.y, v.z]; }, 0xd7e8ff, .5));
+    const ripples = [];
+    for (let i=0;i<36;i++){ const m = add(new THREE.Mesh(new THREE.PlaneGeometry(.5, .5), new THREE.MeshBasicMaterial({ map:RING, transparent:true, depthWrite:false, opacity:0 })));
+      m.rotation.x = -Math.PI/2; m.userData.life = Math.random(); m.renderOrder = -1; ripples.push(m); }
+    const boats = [0, 130, 250].map((a, i) => { const b = place('paper_boat.webp', .8, .8/AR_.boat, a, FLOOR - .03, 2.4 + i*.5); b.userData.o = { a, r:2.4 + i*.5, sp:3 + i }; return b; });
+    const [px, pz] = ring(-38, 3.4);
+    const pea = add(plane(sheetTex('peacock'), 2.0, 2.0/SHEETS.peacock.ar, 'bottom')); pea.position.set(px, FLOOR, pz); pea.lookAt(0, FLOOR, 0); pea.renderOrder = 2;
+    const psh = add(plane(SHADOW, 1.6, .5)); psh.rotation.x = -Math.PI/2; psh.position.set(px, FLOOR + .01, pz); psh.material.opacity = .5;
+    let open = -1, energy = 0, next = now() + 4;
+    const strike = () => { const b = $('#wBolt'); b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); SFX.thunder(); };
+    updaters.push((t, dt) => {
+      energy *= .97;
+      rain.userData.step(dt, .35, 9, .08, FLOOR);
+      ripples.forEach(r => { r.userData.life += dt*1.3; if (r.userData.life > 1){ r.userData.life = 0; const v = randRing(.6, 6, FLOOR + .02, FLOOR + .02); r.position.copy(v); }
+        const k = r.userData.life; r.scale.setScalar(.3 + k*1.4); r.material.opacity = (1-k)*.7; });
+      cl.forEach((m, i) => { const [x, z] = ring(m.userData.a + t*1.2, m.userData.d); m.position.x = x; m.position.z = z; m.lookAt(0, m.position.y, 0); });
+      boats.forEach(b => { const o = b.userData.o; o.a += dt*(o.sp + energy*20); const [x, z] = ring(o.a, o.r); b.position.set(x, FLOOR - .03 + Math.sin(t*2 + o.r)*.02, z); b.lookAt(0, b.position.y, 0); });
+      const wp = pea.position.clone(); const f = new THREE.Vector3(0,0,-1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()));
+      if (open < 0 && (f.angleTo(wp.normalize()) < .5 || now() - hintTimer > 8)) open = 0;
+      if (open >= 0) open += dt*SHEETS.peacock.fps; setFrame(pea.material.map, peacockFrame(Math.max(0, open)));
+      if (t > next){ strike(); next = t + 8 + Math.random()*7; }
+    });
+    tapFns.push(() => { energy = 1; strike(); if (open > 46) open = 46; });
+    return 'Look around: the first rain is here';
+  }
+
   function build(id){
     items.forEach(o => scene.remove(o)); items = []; updaters = []; tapFns = [];
-    return id==='palm' ? buildIsland() : id==='sindhu' ? buildRiver() : buildForest();
+    return { palm:buildIsland, sindhu:buildRiver, sher:buildForest, elephant:buildProcession, monsoon:buildRain }[id]();
   }
+  const BGTINT = { monsoon:'rgba(20,40,70,.35)', elephant:'rgba(120,60,10,.18)' };
   function drawBg(){
     const w = bgc.width, h = bgc.height;
     if (video.videoWidth){ bx.drawImage(video, ...coverRect(video.videoWidth, video.videoHeight, w, h)); }
     else { bx.fillStyle = '#000'; bx.fillRect(0,0,w,h); }
+    if (story && BGTINT[story.id]){ bx.fillStyle = BGTINT[story.id]; bx.fillRect(0,0,w,h); }
   }
   function frame(){
     raf = requestAnimationFrame(frame);
@@ -788,7 +958,7 @@ const world = { on:false };
     video.srcObject = stream; await video.play().catch(()=>{});
     resize(); $('#world').classList.remove('hidden'); loading(false);
     $('#wTitle').textContent = st.short; $('#wHint').textContent = (hasGyro || ok) ? hint : 'Drag to look around'; $('#wHint').style.opacity = 1; hintTimer = now();
-    setTimeout(() => { if (story && story.id!=='sher') $('#wHint').style.opacity = 0; }, 5000);
+    setTimeout(() => { if (story && story.id!=='sher' && story.id!=='elephant') $('#wHint').style.opacity = 0; }, 5000);
     ambient(st.id); cancelAnimationFrame(raf); lastT = now(); frame();
   }
   function resize(){ const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio, 2); renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); bgc.width = Math.round(w*d); bgc.height = Math.round(h*d); }
@@ -823,16 +993,17 @@ try {
   const person = document.createElement('canvas'), px = person.getContext('2d');
   let story = null, stream = null, raf = 0, mask = null, segOK = false, busy = false, segStart = 0, energy = 0, shake = 0, boatT = 0, parts = [], waveT = 0;
   SEG.cb = r => { mask = r.segmentationMask; if (!segOK){ segOK = true; $('#sMode').textContent = story ? story.short : 'Selfie'; } };
-  const BG = { palm:'palm_tag.jpg', sindhu:'sindhu_tag.jpg', sher:'sher_tag.jpg' };
-  const TINT = { palm:'rgba(34,56,110,.22)', sindhu:'rgba(255,150,60,.16)', sher:'rgba(30,80,40,.18)' };
-  function particles(){ parts = []; const n = story.id==='palm' ? 70 : story.id==='sindhu' ? 40 : 45;
+  const BG = { palm:'palm_tag.jpg', sindhu:'sindhu_tag.jpg', sher:'sher_tag.jpg', elephant:'elephant_tag.jpg', monsoon:'monsoon_tag.jpg' };
+  const TINT = { palm:'rgba(34,56,110,.22)', sindhu:'rgba(255,150,60,.16)', sher:'rgba(30,80,40,.18)', elephant:'rgba(255,140,40,.16)', monsoon:'rgba(40,70,110,.25)' };
+  const drops = Array.from({ length:140 }, () => ({ x:Math.random(), y:Math.random(), s:.8+Math.random()*.6 }));
+  function particles(){ parts = []; const n = story.id==='palm' ? 70 : story.id==='sindhu' ? 40 : story.id==='elephant' ? 50 : story.id==='monsoon' ? 0 : 45;
     for (let i=0;i<n;i++) parts.push({ x:Math.random(), y:Math.random()*.85, ph:Math.random()*6.28, sp:.3+Math.random()*.8, sz:6+Math.random()*12, vx:0, vy:0 }); }
   function drawImg(im, cx, by, w, mirror=false, rot=0, alpha=1){
     if (!im.complete || !im.naturalWidth) return; const h = w*im.naturalHeight/im.naturalWidth;
     x.save(); x.globalAlpha = alpha; x.translate(cx, by); if (rot) x.rotate(rot); if (mirror) x.scale(-1,1); x.drawImage(im, -w/2, -h, w, h); x.restore(); }
   function drawSheet(key, f, cx, by, w, mirror=false, alpha=1){
     const S = SHEETS[key], im = img(S.url); if (!im.complete || !im.naturalWidth) return;
-    f = ((Math.floor(f) % S.n) + S.n) % S.n; const fw = im.naturalWidth/S.cols, fh = im.naturalHeight/S.rows, h = w*fh/fw;
+    f = frameIdx(S, f); const fw = im.naturalWidth/S.cols, fh = im.naturalHeight/S.rows, h = w*fh/fw;
     x.save(); x.globalAlpha = alpha; x.translate(cx, by); if (mirror) x.scale(-1,1); x.drawImage(im, (f % S.cols)*fw, Math.floor(f/S.cols)*fh, fw, fh, -w/2, -h, w, h); x.restore(); }
   function frame(){
     raf = requestAnimationFrame(frame);
@@ -853,12 +1024,12 @@ try {
       x.save(); x.setTransform(-1,0,0,1,W,0); x.drawImage(video, ...vr); x.restore();
       const g = x.createRadialGradient(W/2,H*.45,Math.min(W,H)*.35,W/2,H*.5,Math.max(W,H)*.75); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1, story.id==='palm'?'rgba(13,22,50,.7)':story.id==='sindhu'?'rgba(90,40,10,.55)':'rgba(10,40,20,.6)'); x.fillStyle = g; x.fillRect(0,0,W,H);
     }
-    energy *= .96; shake = Math.max(0, shake - dt*1.2); waveT += dt*(1 + energy);
+    energy *= .96; shake = Math.max(0, shake - dt*1.2); waveT += dt*(1 + energy*2);
     if (story.id==='palm'){
       x.save(); x.globalAlpha = .9; x.drawImage(MOONC, W*.62, H*.1, W*.3, W*.3); x.restore();
-      drawSheet('loop', waveT*SHEETS.loop.fps*.85 + 19, W*.3, H*.93, W*.95, true, .95);
-      drawSheet('loop', waveT*SHEETS.loop.fps*.9 + 7, W*.8, H*.95, W*.9, false, .95);
-      drawSheet('loop', waveT*SHEETS.loop.fps, W*.5, H*1.01, W*1.15);
+      // a turtle and two hatchlings crawl along the bottom of the frame
+      [[.62, 0], [.2, .13]].forEach(([w, lag], i) => { const k = ((waveT/16 - lag) % 1 + 1) % 1; if (waveT/16 < lag) return;
+        drawSheet('turtle', waveT*SHEETS.turtle.fps*(lag ? 1.6 : 1) + i*7, lerp(-.35, 1.35, k)*W, H*(.84 - (lag ? .015 : 0)), W*w, false, 1); });
     }
     if (story.id==='sindhu'){
       drawImg(img('sindhu_lotus.webp'), W*.16, H*.92, W*.5);
@@ -872,24 +1043,37 @@ try {
       drawImg(img('fern.webp'), W*.18 - sh, H*1.02, W*.95, true);
       drawImg(img('fern.webp'), W*.84 + sh, H*1.03, W*.95);
     }
-    const col = story.id==='palm' ? GLOWC : story.id==='sindhu' ? WATERC : MOTEC;
-    x.globalCompositeOperation = 'lighter';
-    parts.forEach(p => { p.vx *= .96; p.vy *= .96; p.x += p.vx*dt; p.y += p.vy*dt; if (p.x<-.05) p.x=1.05; if (p.x>1.05) p.x=-.05; if (p.y<-.05) p.y=.9; if (p.y>.95) p.y=0;
+    if (story.id==='elephant'){
+      drawImg(img('toran.webp'), W*.5, W*1.05/AR_.toran - Math.sin(t*2)*H*.004*(1+energy*4), W*1.05, false, Math.sin(t*1.6)*.01*(1+energy*4));
+      const k = (waveT/14) % 1; drawSheet('elephant', waveT*SHEETS.elephant.fps, lerp(-.3, 1.3, k)*W, H*.86, W*.55);
+    }
+    if (story.id==='monsoon'){
+      drawImg(img('cloud1.webp'), W*.45 + Math.sin(t*.3)*W*.04, H*.13, W*.9);
+      drawImg(img('cloud2.webp'), W*.9 - Math.sin(t*.25)*W*.04, H*.1, W*.6, true);
+      boatT += dt*(.04 + energy*.3); drawImg(img('paper_boat.webp'), ((boatT % 1.4) - .2)*W, H*.86 + Math.sin(t*2.1)*H*.006, W*.3, false, Math.sin(t*1.8)*.05);
+      x.save(); x.strokeStyle = 'rgba(220,235,255,.55)'; x.lineWidth = Math.max(1, W/400); x.beginPath();
+      drops.forEach(d => { d.y += dt*1.6*d.s; d.x += dt*.12*d.s; if (d.y > 1){ d.y = .08; d.x = Math.random()*1.1 - .1; } const L = H*.035*d.s; x.moveTo(d.x*W, d.y*H); x.lineTo(d.x*W - L*.12, d.y*H - L); });
+      x.stroke(); x.restore();
+      if (t > (selfie.nextBolt||0)){ selfie.nextBolt = t + 8 + Math.random()*6; const b = $('#sBolt'); b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); SFX.thunder(); }
+    }
+    const col = story.id==='palm' ? GLOWC : story.id==='sindhu' ? WATERC : story.id==='elephant' ? PETALC : MOTEC;
+    x.globalCompositeOperation = story.id==='elephant' ? 'source-over' : 'lighter';
+    parts.forEach(p => { p.vx *= .96; p.vy *= .96; p.x += p.vx*dt; p.y += p.vy*dt + (story.id==='elephant' ? dt*.09 : 0); if (p.x<-.05) p.x=1.05; if (p.x>1.05) p.x=-.05; if (p.y<-.05) p.y=.9; if (p.y>.95) p.y=0;
       const px_ = (p.x + Math.sin(t*p.sp+p.ph)*.02)*W, py_ = (p.y + Math.cos(t*p.sp*.8+p.ph)*.02)*H;
-      const a = clamp(.3 + .7*Math.max(0,Math.sin(t*2*p.sp+p.ph)) + energy); const s = p.sz*(W/400)*(1+energy);
+      const a = story.id==='elephant' ? .95 : clamp(.3 + .7*Math.max(0,Math.sin(t*2*p.sp+p.ph)) + energy); const s = p.sz*(W/400)*(1+energy)*(story.id==='elephant' ? .45 : 1);
       x.globalAlpha = a; x.drawImage(col, px_-s, py_-s, s*2, s*2); });
     x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
     if (!segOK && now() - segStart > 10 && !selfie.warned){ selfie.warned = true; $('#sMode').textContent = 'Frame mode'; }
   }
-  function tap(){ energy = 1; parts.forEach(p => { const a = Math.random()*Math.PI*2; p.vx = Math.cos(a)*.6; p.vy = Math.sin(a)*.6; }); if (story.id==='sher') shake = 1; SFX.for(story.id); }
+  function tap(){ energy = 1; parts.forEach(p => { const a = Math.random()*Math.PI*2; p.vx = Math.cos(a)*.6; p.vy = Math.sin(a)*.6; }); if (story.id==='sher') shake = 1; if (story.id==='monsoon'){ const b = $('#sBolt'); b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); } if (story.id==='elephant') SFX.bells(); SFX.for(story.id); }
   function resize(){ const d = Math.min(devicePixelRatio, 2); cv.width = Math.round(innerWidth*d); cv.height = Math.round(innerHeight*d); }
   async function open(st){
-    story = st; selfie.on = true; selfie.warned = false; segOK = false; mask = null;
+    story = st; selfie.on = true; selfie.nextBolt = now() + 3; selfie.warned = false; segOK = false; mask = null; waveT = 5;
     loading(true, 'Opening the selfie camera…');
     await stopAR();
     try { stream = await openCam('user'); } catch(e){ loading(false); selfie.on = false; fail(e); return; }
     video.srcObject = stream; await video.play().catch(()=>{});
-    resize(); particles(); [BG[st.id], SHEETS.loop.url,'sindhu_lotus.webp','sindhu_boat.webp','diya.webp','fern.webp'].forEach(img);
+    resize(); particles(); [BG[st.id], SHEETS.turtle.url, SHEETS.elephant.url, 'toran.webp', 'cloud1.webp', 'cloud2.webp', 'paper_boat.webp','sindhu_lotus.webp','sindhu_boat.webp','diya.webp','fern.webp'].forEach(img);
     $('#selfie').classList.remove('hidden'); loading(false);
     $('#sMode').textContent = SEG.ready ? st.short : 'Preparing…'; $('#sHintTxt').style.opacity = 1; setTimeout(() => $('#sHintTxt').style.opacity = 0, 4500);
     segStart = now(); ambient(st.id); cancelAnimationFrame(raf); frame();
