@@ -157,7 +157,7 @@
   <p>Point your camera at a Nicobar Tide tag and watch its story rise out of the paper.</p>
   <div class="huntline" id="huntline"><svg class="i"><use href="#i-compass"/></svg><div><b>The Tide Hunt is on.</b> Solve three riddles, find the right pieces in the store, and unlock a surprise gift.</div></div>
   <button class="btn" id="startBtn">Allow camera &amp; start</button>
-  <a class="btn ghost" href="tags.html">No tag nearby? Preview the tags</a>
+  <a class="btn ghost" href="index.html#play">How the hunt works</a>
   <div class="fine">No app needed · works best in good light</div>
 </section>
 
@@ -369,7 +369,7 @@ SFX.thunder = function(){ if(!actx) return; const t=actx.currentTime; noise(t,.2
 SFX.for = id => id==='palm' ? SFX.chime() : id==='sindhu' ? SFX.splash() : id==='sher' ? SFX.growl() : id==='elephant' ? (SFX.file('elephant') || SFX.trumpet()) : SFX.thunder();
 
 /* recorded sound: drop these mp3s into the site and they replace the synthesised versions */
-const SOUND_FILES = { palm:'night_beach.mp3', sindhu:'river.mp3', sher:'jungle.mp3', elephant:'procession.mp3', monsoon:'rain.mp3', 'fx-elephant':'elephant.mp3', 'fx-tiger':'tiger.mp3' };
+const SOUND_FILES = { palm:'night_beach.mp3', sher:'jungle.mp3', elephant:'procession.mp3', monsoon:'rain.mp3', 'fx-elephant':'elephant.mp3', 'fx-tiger':'tiger.mp3' };
 const BUF = {};
 function loadSounds(){ Object.entries(SOUND_FILES).forEach(([k, f]) => fetch('' + f).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => new Promise((res, rej) => actx.decodeAudioData(a, res, rej))).then(b => { BUF[k] = b; }).catch(() => {})); }
 SFX.file = function(k){ const b = BUF['fx-' + k]; if (!actx || !b) return false; const s=actx.createBufferSource(); s.buffer=b; const g=actx.createGain(); g.gain.value=.9; s.connect(g).connect(master); s.start(); return true; };
