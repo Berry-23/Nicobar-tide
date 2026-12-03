@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root{--shell:#F7F2EA;--sand:#E9DCC6;--indigo:#22385A;--teal:#3E7C7B;--terra:#C0643F;--leaf:#5E7F4F;--gold:#D9A441;--ink:#2B2A28;
     --serif:'Cormorant Garamond',Georgia,serif;--sans:'DM Sans',system-ui,-apple-system,sans-serif}
@@ -18,16 +18,16 @@
   html,body{margin:0;height:100%;overflow:hidden;background:#0d1622;font-family:var(--sans);color:var(--ink)}
   #ar{position:fixed;inset:0;z-index:0}
   button{font-family:var(--sans);cursor:pointer}
+  svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
   .hidden{display:none!important}
 
   #intro{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:flex-end;padding:28px 24px calc(28px + env(safe-area-inset-bottom));
     background:linear-gradient(180deg,rgba(13,22,34,.15) 0%,rgba(13,22,34,.55) 45%,#0d1622 78%),url(palm_tag.jpg) center 20%/cover;color:var(--shell)}
   #intro .eyebrow{letter-spacing:.28em;font-size:12px;font-weight:700;color:var(--gold)}
   #intro h1{font-family:var(--serif);font-weight:600;font-size:44px;line-height:1.02;margin:10px 0 12px}
-  #intro p{font-size:16px;line-height:1.5;margin:0 0 18px;color:#e9e2d4;max-width:30em}
-  .steps{display:flex;gap:10px;margin:0 0 22px}
-  .steps div{flex:1;background:rgba(247,242,234,.1);border:1px solid rgba(247,242,234,.2);border-radius:14px;padding:10px;font-size:13px;line-height:1.3}
-  .steps b{display:block;font-family:var(--serif);font-size:22px;color:var(--gold)}
+  #intro p{font-size:16px;line-height:1.5;margin:0 0 16px;color:#e9e2d4;max-width:30em}
+  .huntline{display:flex;gap:12px;align-items:center;background:rgba(217,164,65,.14);border:1px solid rgba(217,164,65,.4);border-radius:16px;padding:12px 14px;margin:0 0 18px;font-size:14px;line-height:1.35;color:#f3e6c8}
+  .huntline svg{flex:none;width:28px;height:28px;color:var(--gold)}
   .btn{display:block;width:100%;border:0;border-radius:999px;padding:17px 20px;font-size:17px;font-weight:700;background:var(--terra);color:#fff;box-shadow:0 10px 30px rgba(192,100,63,.45);text-align:center;text-decoration:none}
   .btn.ghost{background:transparent;color:var(--shell);box-shadow:none;border:1px solid rgba(247,242,234,.35);margin-top:10px;font-weight:500}
   .fine{font-size:12px;color:#b9b2a5;text-align:center;margin-top:12px}
@@ -39,8 +39,11 @@
   .hud{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;pointer-events:none}
   .hud > *{pointer-events:auto}
   .pill{display:flex;align-items:center;gap:8px;background:rgba(247,242,234,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:0;border-radius:999px;padding:9px 14px;color:var(--indigo);font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+  .pill svg.i{width:18px;height:18px}
   .brand{font-family:var(--serif);font-size:20px;font-weight:700;letter-spacing:.02em}
   .dots{display:flex;gap:4px}.dots i{width:9px;height:9px;border-radius:50%;background:#cfc4b0;display:block}.dots i.on{background:var(--terra)}
+  .pulse{animation:pulse 1.8s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 4px 18px rgba(0,0,0,.18),0 0 0 0 rgba(217,164,65,.7)}50%{box-shadow:0 4px 18px rgba(0,0,0,.18),0 0 0 8px rgba(217,164,65,0)}}
 
   #scan{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
   .frame{width:58vw;max-width:300px;aspect-ratio:2/3;position:relative;animation:breathe 2.2s ease-in-out infinite}
@@ -59,55 +62,65 @@
   #sheet h2{font-family:var(--serif);font-size:26px;line-height:1.05;margin:3px 0 5px;color:var(--indigo)}
   #sheet p{margin:0;font-size:14px;line-height:1.42;color:#3d3a35}
   .row{display:flex;gap:8px;align-items:center;margin-top:11px}
-  .chip{flex:1;display:flex;align-items:center;gap:8px;background:rgba(34,56,90,.08);color:var(--indigo);border-radius:999px;padding:10px 14px;font-size:14px;font-weight:500}
-  .round{width:42px;height:42px;flex:none;border-radius:50%;border:1px solid #d8ccb6;background:#fff;color:var(--indigo);font-size:18px;display:grid;place-items:center;text-decoration:none}
+  .chip{flex:1;display:flex;align-items:center;gap:8px;background:rgba(34,56,90,.08);color:var(--indigo);border-radius:999px;padding:11px 14px;font-size:14px;font-weight:500}
+  .round{width:42px;height:42px;flex:none;border-radius:50%;border:1px solid #d8ccb6;background:#fff;color:var(--indigo);display:grid;place-items:center;text-decoration:none;padding:0}
+  .round svg.i{width:20px;height:20px}
   .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px;max-height:0;overflow:hidden;transition:max-height .5s ease}
   .modes.show{max-height:80px}
-  .mode{border:0;border-radius:16px;padding:12px 10px;font-size:14.5px;font-weight:700;color:#fff;background:var(--indigo);display:flex;align-items:center;justify-content:center;gap:7px}
+  .mode{border:0;border-radius:16px;padding:13px 10px;font-size:14.5px;font-weight:700;color:#fff;background:var(--indigo)}
   .mode.t{background:var(--terra)}
 
   #toast{position:fixed;top:calc(70px + env(safe-area-inset-top));left:50%;z-index:44;transform:translate(-50%,-30px) scale(.9);opacity:0;transition:.45s cubic-bezier(.2,.9,.2,1.2);pointer-events:none;
-    display:flex;align-items:center;gap:12px;background:var(--indigo);color:var(--shell);padding:10px 18px 10px 10px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.3);white-space:nowrap}
+    display:flex;align-items:center;gap:12px;background:var(--indigo);color:var(--shell);padding:10px 18px 10px 10px;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.3);width:max-content;max-width:calc(100vw - 28px)}
   #toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
-  #toast img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
-  #toast b{display:block;font-family:var(--serif);font-size:19px}#toast small{font-size:12px;color:#cdd5e0}
+  #toast .tic{width:42px;height:42px;border-radius:50%;flex:none;background:var(--gold) center/cover;display:grid;place-items:center;color:var(--indigo);border:2px solid var(--gold)}
+  #toast b{display:block;font-family:var(--serif);font-size:19px;line-height:1.1}#toast small{display:block;font-size:12.5px;color:#cdd5e0;line-height:1.3;margin-top:2px}
 
   .panel{position:fixed;inset:0;z-index:46;background:rgba(13,22,34,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}
   .card{width:100%;max-width:520px;background:var(--shell);border-radius:26px 26px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom));max-height:94vh;overflow:auto;animation:up .45s cubic-bezier(.2,.9,.2,1)}
   @keyframes up{from{transform:translateY(100%)}}
-  .card h3{font-family:var(--serif);font-size:30px;margin:0 0 4px;color:var(--indigo)}
-  .card .sub{margin:0 0 18px;color:#6b665e;font-size:14px}
-  .stamps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
-  .stamp{text-align:center;font-size:12.5px;color:#6b665e}
-  .stamp .disc{aspect-ratio:1;border-radius:50%;background:center/cover;filter:grayscale(1) opacity(.35);border:3px dashed #bcb19c;position:relative;margin-bottom:6px}
-  .stamp.on .disc{filter:none;border:3px solid var(--terra);box-shadow:0 0 0 4px var(--shell),0 0 0 6px var(--gold)}
-  .stamp.on .disc::after{content:"✓";position:absolute;right:-4px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:var(--terra);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700}
-  .stamp b{display:block;color:var(--indigo);font-size:13.5px}
-  .secretslot{border-radius:18px;overflow:hidden;position:relative;aspect-ratio:3/1.4;background:url(secret_island.jpg) center/cover;display:grid;place-items:center;color:#fff;border:0;width:100%;padding:0}
-  .secretslot.locked::before{content:"";position:absolute;inset:0;backdrop-filter:blur(9px) grayscale(.6);-webkit-backdrop-filter:blur(9px) grayscale(.6);background:rgba(13,22,34,.35)}
-  .secretslot span{position:relative;font-family:var(--serif);font-size:21px;font-weight:700;text-shadow:0 2px 10px rgba(0,0,0,.5)}
-  .linkbtn{background:none;border:0;color:#8a8378;text-decoration:underline;font-size:12.5px;margin-top:14px;padding:0}
-  #secret .card{padding:0;overflow:hidden}
-  #secret img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
-  #secret .in{padding:18px 22px calc(22px + env(safe-area-inset-bottom))}
+  .card h3{font-family:var(--serif);font-size:30px;line-height:1.05;margin:4px 0 6px;color:var(--indigo)}
+  .card .sub{margin:0 0 16px;color:#6b665e;font-size:14px;line-height:1.45}
   .eyeb{font-size:11px;letter-spacing:.2em;font-weight:700;color:var(--terra)}
-  #secret p{font-size:15px;line-height:1.55;color:#3d3a35}
+  .track{display:flex;align-items:center;gap:0;margin:4px 0 18px}
+  .track .st{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:18px;background:#e3d8c4;color:#8a8378;flex:none}
+  .track .st.done{background:var(--terra);color:#fff}
+  .track .st.now{background:var(--indigo);color:#fff;box-shadow:0 0 0 4px rgba(34,56,90,.15)}
+  .track .ln{flex:1;height:2px;background:#d8ccb6}.track .ln.done{background:var(--terra)}
+  .track .gift{background:#e3d8c4;color:#8a8378}.track .gift.open{background:var(--gold);color:var(--indigo)}
+  .riddle{position:relative;background:#fffaf0;border:1px solid #e6d9bf;border-radius:20px;padding:20px 20px 16px;box-shadow:inset 0 0 0 6px #fbf3e2}
+  .riddle .rn{font-size:11px;letter-spacing:.2em;font-weight:700;color:var(--gold)}
+  .riddle .rt{font-family:var(--serif);font-style:italic;font-size:22px;line-height:1.32;color:var(--indigo);margin:8px 0 12px;white-space:pre-line}
+  .riddle .rh{font-size:14px;color:var(--teal);margin:6px 0 0}
+  .riddle .how{font-size:13px;color:#6b665e;margin:12px 0 0;padding-top:12px;border-top:1px dashed #e0d2b6;line-height:1.45}
+  .linkbtn{background:none;border:0;color:#8a8378;text-decoration:underline;font-size:13px;padding:0}
+  .riddle .linkbtn{color:var(--terra);font-weight:500}
+  .foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+  #reward .card{padding:0;overflow:hidden}
+  #reward .top{position:relative;height:190px;background:url(secret_island.jpg) center 60%/cover}
+  #reward .top::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,22,34,0) 40%,var(--shell) 100%)}
+  #reward .in{padding:4px 22px calc(22px + env(safe-area-inset-bottom));text-align:center}
+  #reward p{font-size:15px;line-height:1.5;color:#3d3a35;margin:0 0 14px}
+  .coupon{border:2px dashed var(--terra);border-radius:18px;padding:16px;margin:8px 0 14px;background:#fffaf0}
+  .coupon .off{font-family:var(--serif);font-size:46px;font-weight:700;color:var(--terra);line-height:1}
+  .coupon .code{font-size:22px;font-weight:700;letter-spacing:.18em;color:var(--indigo);margin-top:6px}
+  .coupon small{display:block;color:#6b665e;font-size:12.5px;margin-top:6px}
+  .demo{font-size:11px;color:#9a9388;margin-top:10px}
   .confetti{position:fixed;inset:0;pointer-events:none;z-index:47;overflow:hidden}
   .confetti i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:fall 2.8s linear forwards}
   @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
   #err{position:fixed;inset:0;z-index:50;background:#0d1622;color:var(--shell);display:flex;flex-direction:column;justify-content:center;padding:30px;gap:12px}
   #err h3{font-family:var(--serif);font-size:30px;margin:0}
 
-  /* full-screen modes (360 + selfie) */
   .stage{position:fixed;inset:0;z-index:35;background:#000;overflow:hidden;touch-action:none}
-  .stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .stage video{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
   .stage canvas{position:absolute;inset:0;width:100%;height:100%}
   .stage .top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 14px;z-index:3}
   .stage .bottom{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-around;padding:0 20px calc(24px + env(safe-area-inset-bottom));z-index:3}
   .shutter{width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.25);box-shadow:0 6px 24px rgba(0,0,0,.35);padding:0}
   .shutter:active{transform:scale(.92)}
-  .side{width:54px;height:54px;border-radius:50%;border:0;background:rgba(247,242,234,.92);font-size:22px;display:grid;place-items:center;color:var(--indigo)}
-  .hint{position:absolute;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translateX(-50%);z-index:3;background:rgba(13,22,34,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--shell);padding:10px 18px;border-radius:999px;font-size:14.5px;white-space:nowrap;transition:opacity .5s}
+  .side{width:54px;height:54px;border-radius:50%;border:0;background:rgba(247,242,234,.92);display:grid;place-items:center;color:var(--indigo);padding:0}
+  .hint{position:absolute;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translateX(-50%);z-index:3;background:rgba(13,22,34,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--shell);padding:10px 18px;border-radius:999px;font-size:14.5px;white-space:nowrap;transition:opacity .5s;pointer-events:none}
   .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
   .flash.go{animation:flash .5s ease}
   @keyframes flash{0%{opacity:.9}100%{opacity:0}}
@@ -115,24 +128,32 @@
   #photo img{display:block;width:100%;max-height:62vh;object-fit:contain;border-radius:16px;background:#111}
   #photo .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
   #photo .two .btn{padding:14px;font-size:16px}
-  #photo .btn.sec{background:var(--indigo);box-shadow:none}
+  .btn.sec{background:var(--indigo);box-shadow:none}
 </style>
 <script type="importmap">{"imports":{"three":"./three.module.js","three/addons/renderers/CSS3DRenderer.js":"./CSS3DRenderer.js","mindar-image-three":"./mindar-image-three.prod.js"}}</script>
 </head>
 <body>
+<!-- line icons -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 10l4 4M20 10l-4 4"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.5 8h13l-1 12h-11z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></symbol>
+  <symbol id="i-selfie" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="12" cy="10" r="2.6"/><path d="M8.6 16.5c.8-1.7 2-2.4 3.4-2.4s2.6.7 3.4 2.4"/></symbol>
+  <symbol id="i-360" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="4"/><path d="M12 3v2M12 19v2"/><path d="M17.5 15.4l1.5 1.1-1.8.4"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4L19 7"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11"/><path d="M12 9c-1.5-3-5-3.5-5-1.2C7 9 12 9 12 9zM12 9c1.5-3 5-3.5 5-1.2C17 9 12 9 12 9z"/></symbol>
+</svg>
 <div id="ar"></div>
 
 <section id="intro">
   <div class="eyebrow">NICOBAR TIDE</div>
   <h1>Every piece<br>has a story.</h1>
   <p>Point your camera at a Nicobar Tide tag and watch its story rise out of the paper.</p>
-  <div class="steps">
-    <div><b>1</b>Find a story tag</div>
-    <div><b>2</b>Hold it in view</div>
-    <div><b>3</b>Step inside it</div>
-  </div>
+  <div class="huntline"><svg class="i"><use href="#i-compass"/></svg><div><b>The Tide Hunt is on.</b> Solve three riddles, find the right tags in the store, and unlock 10% off.</div></div>
   <button class="btn" id="startBtn">Allow camera &amp; start</button>
-  <a class="btn ghost" href="tags.html">No tag? Open the tags</a>
+  <a class="btn ghost" href="tags.html">No tag nearby? Preview the tags</a>
   <div class="fine">No app needed · works best in good light</div>
 </section>
 
@@ -140,7 +161,7 @@
 
 <header class="hud hidden" id="hud">
   <a class="pill brand" href="index.html">Nicobar Tide</a>
-  <button class="pill" id="passBtn" aria-label="Open passport">Passport <span class="dots" id="dots"><i></i><i></i><i></i></span></button>
+  <button class="pill pulse" id="huntBtn" aria-label="Open the Tide Hunt"><svg class="i"><use href="#i-compass"/></svg>Tide Hunt <span class="dots" id="dots"><i></i><i></i><i></i></span></button>
 </header>
 
 <div id="scan" class="hidden"><div class="frame"><i></i><i></i><i></i><i></i></div><p>Point at a Nicobar Tide tag</p></div>
@@ -151,65 +172,71 @@
   <p id="sText"></p>
   <div class="row">
     <div class="chip" id="sHint"></div>
-    <button class="round" id="soundBtn" aria-label="Sound">🔇</button>
-    <a class="round" href="https://www.nicobar.com" target="_blank" rel="noopener" aria-label="Shop on nicobar.com">🛍</a>
+    <button class="round snd" id="soundBtn" aria-label="Sound"><svg class="i"><use href="#i-mute"/></svg></button>
+    <a class="round" href="https://www.nicobar.com" target="_blank" rel="noopener" aria-label="Shop on nicobar.com"><svg class="i"><use href="#i-bag"/></svg></a>
   </div>
   <div class="modes" id="modes">
-    <button class="mode" id="go360">🌿 Step into the story</button>
-    <button class="mode t" id="goSelfie">🤳 Selfie inside it</button>
+    <button class="mode" id="go360">Step into the story</button>
+    <button class="mode t" id="goSelfie">Selfie inside it</button>
   </div>
 </div>
 
-<!-- 360 mode -->
 <section id="world" class="stage hidden">
   <video id="wv" playsinline muted autoplay></video>
+  <canvas id="wbg"></canvas>
   <canvas id="wc"></canvas>
-  <div class="top"><button class="pill" id="wClose">✕ Back to tag</button><span class="pill brand" id="wTitle"></span></div>
-  <div class="hint" id="wHint">Turn around slowly 🔄</div>
-  <div class="bottom"><button class="side" id="wSelfie" aria-label="Selfie mode">🤳</button><button class="shutter" id="wShot" aria-label="Take photo"></button><button class="side" id="wSound" aria-label="Sound">🔇</button></div>
+  <div class="top"><button class="pill" id="wClose"><svg class="i"><use href="#i-close"/></svg>Back to tag</button><span class="pill brand" id="wTitle"></span></div>
+  <div class="hint" id="wHint">Turn around slowly</div>
+  <div class="bottom"><button class="side" id="wSelfie" aria-label="Selfie mode"><svg class="i"><use href="#i-selfie"/></svg></button><button class="shutter" id="wShot" aria-label="Take photo"></button><button class="side snd" id="wSound" aria-label="Sound"><svg class="i"><use href="#i-mute"/></svg></button></div>
   <div class="flash" id="wFlash"></div>
 </section>
 
-<!-- selfie mode -->
 <section id="selfie" class="stage hidden">
-  <video id="sv" playsinline muted autoplay style="opacity:0"></video>
+  <video id="sv" playsinline muted autoplay></video>
   <canvas id="sc"></canvas>
-  <div class="top"><button class="pill" id="sClose">✕ Back to tag</button><span class="pill brand" id="sMode">Selfie</span></div>
-  <div class="hint" id="sHintTxt">Step back so your shoulders fit ✨</div>
-  <div class="bottom"><button class="side" id="s360" aria-label="Look around mode">🌿</button><button class="shutter" id="sShot" aria-label="Take photo"></button><button class="side" id="sSound" aria-label="Sound">🔇</button></div>
+  <div class="top"><button class="pill" id="sClose"><svg class="i"><use href="#i-close"/></svg>Back to tag</button><span class="pill brand" id="sMode">Selfie</span></div>
+  <div class="hint" id="sHintTxt">Step back so your shoulders fit</div>
+  <div class="bottom"><button class="side" id="s360" aria-label="Look around mode"><svg class="i"><use href="#i-360"/></svg></button><button class="shutter" id="sShot" aria-label="Take photo"></button><button class="side snd" id="sSound" aria-label="Sound"><svg class="i"><use href="#i-mute"/></svg></button></div>
   <div class="flash" id="sFlash"></div>
 </section>
 
 <section id="photo" class="panel hidden">
   <div class="card">
     <img id="photoImg" alt="Your Nicobar Tide photo">
-    <div class="two"><button class="btn" id="photoSave">Save / Share</button><button class="btn sec" id="photoClose">Take another</button></div>
+    <div class="two"><button class="btn" id="photoSave">Save or share</button><button class="btn sec" id="photoClose">Take another</button></div>
   </div>
 </section>
 
-<div id="toast"><img id="tImg" alt=""><div><b id="tTitle">Stamp collected</b><small id="tSub"></small></div></div>
+<div id="toast"><div class="tic" id="tIc"></div><div><b id="tTitle"></b><small id="tSub"></small></div></div>
 
-<section id="passport" class="panel hidden">
+<section id="hunt" class="panel hidden">
   <div class="card">
-    <h3>Nicobar Passport</h3>
-    <p class="sub">Scan all three story tags to unlock a secret story.</p>
-    <div class="stamps" id="stamps"></div>
-    <button class="secretslot locked" id="secretSlot"><span id="secretLabel">🔒 Secret story</span></button>
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <button class="linkbtn" id="resetBtn">Reset passport</button>
-      <button class="pill" id="closePass" style="margin-top:14px">Close</button>
+    <div class="eyeb">THE TIDE HUNT</div>
+    <h3>Three riddles. Three tags. 10% off.</h3>
+    <p class="sub">Each riddle describes a Nicobar piece in this store. Work out which one, find its tag and scan it to unlock the next riddle.</p>
+    <div class="track" id="track"></div>
+    <div class="riddle" id="riddleBox">
+      <div class="rn" id="rNum"></div>
+      <div class="rt" id="rText"></div>
+      <button class="linkbtn" id="hintBtn">Need a hint?</button>
+      <p class="rh hidden" id="rHint"></p>
+      <p class="how">Solved it? Find that product in the store and scan its tag.</p>
     </div>
+    <div class="foot"><button class="linkbtn" id="resetBtn">Reset hunt</button><button class="pill" id="closeHunt">Back to scanning</button></div>
   </div>
 </section>
 
-<section id="secret" class="panel hidden">
+<section id="reward" class="panel hidden">
   <div class="card">
-    <img src="secret_island.jpg" alt="The Nicobar Islands at sunset">
+    <div class="top"></div>
     <div class="in">
-      <div class="eyeb">SECRET STORY UNLOCKED</div>
-      <h3>Where the tide begins</h3>
-      <p>Far out in the Indian Ocean lie the Nicobar Islands: green hills, coconut palms and a sea that turns gold at dusk. A brand named itself after them, and every piece it makes carries a little of that slow island evening. You found all three stories. Welcome to the islands.</p>
-      <button class="btn" id="closeSecret">Back to scanning</button>
+      <div class="eyeb">TIDE HUNT COMPLETE</div>
+      <h3>You followed the tide.</h3>
+      <p>Three riddles, three stories, one treasure. Your reward for exploring the store:</p>
+      <div class="coupon"><div class="off">10% off</div><div class="code">TIDEHUNT10</div><small>Show this screen at the billing counter today.</small></div>
+      <button class="btn" id="copyCode">Copy code</button>
+      <button class="btn sec" id="closeReward" style="margin-top:10px">Back to scanning</button>
+      <div class="demo">Concept demo for a student project. Not a real Nicobar offer.</div>
     </div>
   </div>
 </section>
@@ -223,14 +250,19 @@ import { MindARThree } from 'mindar-image-three';
 
 /* =============== content =============== */
 const STORIES = [
-  { id:'palm', name:'Quilted Palm Cushion Cover', short:'Island Night', eyebrow:'Home textiles · Story 1 of 3', thumb:'palm_tag.jpg',
-    text:'Island evenings, sewn in thread. An embroidered palm that glows like the fireflies of a Nicobar night.', hint:'✨ Tap to wake the fireflies' },
-  { id:'sindhu', name:'Sindhu Ambi Plate', short:'River at Sunset', eyebrow:'Rivers of India · Story 2 of 3', thumb:'sindhu_tag.jpg',
-    text:'The Sindhu has carried people, cities and rituals for thousands of years. Its ambi motif flows across this plate like water.', hint:'⛵ Tap to set the boat sailing' },
-  { id:'sher', name:'Sher Planter', short:'Into the Jungle', eyebrow:'Stoneware · Story 3 of 3', thumb:'sher_tag.jpg',
-    text:'“Sher” means tiger. A stoneware planter for the wild green corner of your home. Look closely, something is watching.', hint:'🐯 Tap the tiger' },
+  { id:'palm', name:'Quilted Palm Cushion Cover', short:'Island Night', eyebrow:'Home textiles', thumb:'palm_tag.jpg',
+    text:'Island evenings, sewn in thread. An embroidered palm that glows like the fireflies of a Nicobar night.', hint:'Tap to wake the fireflies' },
+  { id:'sindhu', name:'Sindhu Ambi Plate', short:'River at Sunset', eyebrow:'Rivers of India', thumb:'sindhu_tag.jpg',
+    text:'The Sindhu has carried people, cities and rituals for thousands of years. Its ambi motif flows across this plate like water.', hint:'Tap to set the boat sailing' },
+  { id:'sher', name:'Sher Planter', short:'Deep Forest', eyebrow:'Stoneware', thumb:'sher_tag.jpg',
+    text:'“Sher” means tiger. A stoneware planter for the wild green corner of your home. Look closely, something is watching.', hint:'Tap the tiger' },
 ];
 const byId = id => STORIES.find(s => s.id===id);
+const RIDDLES = [
+  { id:'palm', text:'When island nights fall and the fireflies glow,\nI rest on your sofa, stitched row after row.\nA tree with no roots grows across my face.\nFind me to set out on the chase.', hint:'Look for a cushion with a palm tree on it.' },
+  { id:'sindhu', text:'I carry a river but never get wet.\nI’m round and I’m flat, where the dinner is set.\nI’m named for the oldest of India’s great streams.\nScan me to follow the tide of your dreams.', hint:'A plate named after a river.' },
+  { id:'sher', text:'My name is a roar, but I’m shaped out of clay.\nGive me some soil and I’ll stay green all day.\nSomething with stripes keeps a watch from my leaves.\nFind me, and claim what the tide hunter receives.', hint:'A planter named after a tiger.' },
+];
 
 /* =============== helpers =============== */
 const $ = s => document.querySelector(s);
@@ -239,6 +271,7 @@ const lerp = (a,b,k) => a+(b-a)*k;
 const E = { out:k=>1-Math.pow(1-k,3), back:k=>{const c1=1.4,c3=c1+1;return 1+c3*Math.pow(k-1,3)+c1*Math.pow(k-1,2);}, inout:k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2, lin:k=>k };
 const SLOW = Math.max(1, +(new URLSearchParams(location.search).get('slow')||1));
 const now = () => performance.now()/1000/SLOW;
+const icon = id => `<svg class="i"><use href="#i-${id}"/></svg>`;
 const loader = new THREE.TextureLoader();
 const TEX = {};
 const tex = url => { if (TEX[url]) return TEX[url]; const t = loader.load(url); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return (TEX[url] = t); };
@@ -252,106 +285,121 @@ function plane(map, w, h, pivot='center', opts={}) {
   return new THREE.Mesh(g, m);
 }
 function canvasTex(c){ const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
-function glowCanvas(inner='rgba(255,246,210,1)', mid='rgba(255,200,90,.55)') {
+function glowCanvas(inner='rgba(255,246,210,1)', mid='rgba(255,200,90,.55)', outer='rgba(255,180,60,0)') {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const x = c.getContext('2d'); const g = x.createRadialGradient(32,32,0,32,32,32);
-  g.addColorStop(0, inner); g.addColorStop(.25, mid); g.addColorStop(1, 'rgba(255,180,60,0)');
+  g.addColorStop(0, inner); g.addColorStop(.25, mid); g.addColorStop(1, outer);
   x.fillStyle = g; x.fillRect(0,0,64,64); return c;
 }
-const GLOWC = glowCanvas(), SPARKC = glowCanvas('rgba(255,255,255,1)','rgba(255,236,190,.6)'), WATERC = glowCanvas('rgba(230,255,250,1)','rgba(140,220,210,.5)');
-const GLOW = canvasTex(GLOWC), SPARK = canvasTex(SPARKC), WATER = canvasTex(WATERC);
+const GLOWC = glowCanvas(), SPARKC = glowCanvas('rgba(255,255,255,1)','rgba(255,236,190,.6)'), WATERC = glowCanvas('rgba(230,255,250,1)','rgba(140,220,210,.5)','rgba(140,220,210,0)'), MOTEC = glowCanvas('rgba(240,255,215,1)','rgba(170,220,120,.5)','rgba(150,210,100,0)'), FLAMEC = glowCanvas('rgba(255,250,220,1)','rgba(255,170,60,.65)','rgba(255,120,20,0)');
+const GLOW = canvasTex(GLOWC), SPARK = canvasTex(SPARKC), WATER = canvasTex(WATERC), MOTE = canvasTex(MOTEC), FLAME = canvasTex(FLAMEC);
 function shadowTex(){ const c=document.createElement('canvas'); c.width=128; c.height=64; const x=c.getContext('2d'); const g=x.createRadialGradient(64,32,0,64,32,64); g.addColorStop(0,'rgba(0,0,0,.55)'); g.addColorStop(1,'rgba(0,0,0,0)'); x.setTransform(1,0,0,.5,0,16); x.fillStyle=g; x.fillRect(0,0,128,128); return canvasTex(c); }
 const SHADOW = shadowTex();
+function moonCanvas(){ const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'); const g=x.createRadialGradient(128,128,30,128,128,128); g.addColorStop(0,'rgba(255,240,205,.45)'); g.addColorStop(1,'rgba(255,240,205,0)'); x.fillStyle=g; x.fillRect(0,0,256,256);
+  x.fillStyle='#fff3d1'; x.beginPath(); x.arc(128,128,46,0,Math.PI*2); x.fill(); x.globalCompositeOperation='destination-out'; x.beginPath(); x.arc(147,113,42,0,Math.PI*2); x.fill(); return c; }
+const MOONC = moonCanvas(), MOON = canvasTex(MOONC);
 function shimmerTex(){ const c=document.createElement('canvas'); c.width=256; c.height=16; const x=c.getContext('2d'); const g=x.createLinearGradient(0,0,256,0);
   g.addColorStop(0,'rgba(255,230,160,0)'); g.addColorStop(.42,'rgba(255,230,160,0)'); g.addColorStop(.5,'rgba(255,246,215,.95)'); g.addColorStop(.58,'rgba(255,230,160,0)'); g.addColorStop(1,'rgba(255,230,160,0)');
-  x.fillStyle=g; x.fillRect(0,0,256,16); const t=canvasTex(c); return t; }
-function bubbleCanvas(text) {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 360;
-  const x = c.getContext('2d'); x.translate(256,180); x.beginPath(); const n = 18;
-  for (let i=0;i<n*2;i++){ const a=i/(n*2)*Math.PI*2, r=(i%2?150:205)*(1+(i%4===1?.08:0)); x.lineTo(Math.cos(a)*r*1.18, Math.sin(a)*r*.78); }
-  x.closePath(); x.fillStyle='#fff8e8'; x.fill(); x.lineWidth=12; x.strokeStyle='#22385A'; x.stroke();
-  x.font='900 112px "DM Sans", Arial Black, sans-serif'; x.textAlign='center'; x.textBaseline='middle';
-  x.lineWidth=14; x.strokeStyle='#22385A'; x.strokeText(text,0,6); x.fillStyle='#C0643F'; x.fillText(text,0,6); return c;
-}
-const BUBBLEC = bubbleCanvas('RAWR!');
-const BUBBLE = canvasTex(BUBBLEC);
+  x.fillStyle=g; x.fillRect(0,0,256,16); return canvasTex(c); }
+function radialAlpha(inner=.55){ const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'); const g=x.createRadialGradient(128,128,128*inner,128,128,128); g.addColorStop(0,'#fff'); g.addColorStop(1,'#000'); x.fillStyle=g; x.fillRect(0,0,256,256); return new THREE.CanvasTexture(c); }
 
 /* =============== sound (synthesised) =============== */
 let actx = null, master = null, soundOn = false;
 function audioInit(){ if (actx) return; actx = new (window.AudioContext||window.webkitAudioContext)(); master = actx.createGain(); master.gain.value = 0; master.connect(actx.destination); }
-function setSound(on){ soundOn = on; audioInit(); actx.resume(); master.gain.setTargetAtTime(on?0.9:0, actx.currentTime, .05); ['#soundBtn','#wSound','#sSound'].forEach(s => $(s).textContent = on?'🔊':'🔇'); }
+function setSound(on){ soundOn = on; audioInit(); actx.resume(); master.gain.setTargetAtTime(on?0.9:0, actx.currentTime, .05); document.querySelectorAll('.snd').forEach(b => b.innerHTML = icon(on?'sound':'mute')); }
 let NB = null;
 function noiseBuf(){ const b = actx.createBuffer(1, actx.sampleRate*2, actx.sampleRate); const d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; return b; }
 function tone(f, t0, dur, type='sine', vol=.2){ const o=actx.createOscillator(), g=actx.createGain(); o.type=type; o.frequency.value=f; g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(vol,t0+.01); g.gain.exponentialRampToValueAtTime(.0001,t0+dur); o.connect(g).connect(master); o.start(t0); o.stop(t0+dur+.05); return o; }
-function noise(t0, dur, freq, q=1, vol=.3, type='bandpass'){ NB = NB||noiseBuf(); const s=actx.createBufferSource(); s.buffer=NB; const f=actx.createBiquadFilter(); f.type=type; f.frequency.value=freq; f.Q.value=q; const g=actx.createGain(); g.gain.setValueAtTime(vol,t0); g.gain.exponentialRampToValueAtTime(.0001,t0+dur); s.connect(f).connect(g).connect(master); s.start(t0); s.stop(t0+dur+.05); }
+function noise(t0, dur, freq, q=1, vol=.3, type='bandpass', attack=0){ NB = NB||noiseBuf(); const s=actx.createBufferSource(); s.buffer=NB; const f=actx.createBiquadFilter(); f.type=type; f.frequency.value=freq; f.Q.value=q; const g=actx.createGain(); if (attack){ g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(vol,t0+attack); } else g.gain.setValueAtTime(vol,t0); g.gain.exponentialRampToValueAtTime(.0001,t0+dur); s.connect(f).connect(g).connect(master); s.start(t0); s.stop(t0+dur+.05); }
 const SFX = {
   shimmer(){ if(!actx) return; const t=actx.currentTime; [784,988,1175,1568].forEach((f,i)=>tone(f,t+i*.06,1.1,'sine',.09)); },
   chime(){ if(!actx) return; const t=actx.currentTime, sc=[523,587,659,784,880,1047,1175]; for(let i=0;i<5;i++) tone(sc[(Math.random()*sc.length)|0], t+i*.07, 1.2, 'sine', .12); },
+  win(){ if(!actx) return; const t=actx.currentTime; [523,659,784,1047,1319].forEach((f,i)=>tone(f,t+i*.11,1.4,'triangle',.12)); },
   splash(){ if(!actx) return; const t=actx.currentTime; noise(t,.6,700,.8,.45); noise(t+.15,.9,350,.7,.25,'lowpass'); },
+  wave(){ if(!actx) return; const t=actx.currentTime; noise(t,2.4,900,.4,.3,'lowpass',.8); },
   shutter(){ if(!actx) return; const t=actx.currentTime; noise(t,.05,3000,1,.4,'highpass'); noise(t+.07,.06,2000,1,.3,'highpass'); },
-  roar(){ if(!actx) return; const t=actx.currentTime; const lp=actx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.setValueAtTime(300,t); lp.frequency.linearRampToValueAtTime(900,t+.35); lp.frequency.linearRampToValueAtTime(250,t+1.3);
-    const g=actx.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.55,t+.12); g.gain.exponentialRampToValueAtTime(.001,t+1.4);
-    const trem=actx.createGain(); const lfo=actx.createOscillator(), lg=actx.createGain(); lfo.frequency.value=22; lg.gain.value=.4; lfo.connect(lg).connect(trem.gain); trem.gain.value=.6;
-    [62,93,124].forEach(f=>{ const o=actx.createOscillator(); o.type='sawtooth'; o.frequency.setValueAtTime(f,t); o.frequency.linearRampToValueAtTime(f*1.25,t+.3); o.frequency.linearRampToValueAtTime(f*.8,t+1.3); o.connect(trem); o.start(t); o.stop(t+1.5); });
-    trem.connect(lp).connect(g).connect(master); lfo.start(t); lfo.stop(t+1.5); noise(t,1.2,500,.6,.25); },
+  growl(){ if(!actx) return; const t=actx.currentTime; const lp=actx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.setValueAtTime(260,t); lp.frequency.linearRampToValueAtTime(600,t+.4); lp.frequency.linearRampToValueAtTime(220,t+1.3);
+    const g=actx.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.5,t+.15); g.gain.exponentialRampToValueAtTime(.001,t+1.4);
+    const trem=actx.createGain(); const lfo=actx.createOscillator(), lg=actx.createGain(); lfo.frequency.value=24; lg.gain.value=.45; lfo.connect(lg).connect(trem.gain); trem.gain.value=.6;
+    [55,82,110].forEach(f=>{ const o=actx.createOscillator(); o.type='sawtooth'; o.frequency.setValueAtTime(f,t); o.frequency.linearRampToValueAtTime(f*1.15,t+.35); o.frequency.linearRampToValueAtTime(f*.85,t+1.3); o.connect(trem); o.start(t); o.stop(t+1.5); });
+    trem.connect(lp).connect(g).connect(master); lfo.start(t); lfo.stop(t+1.5); noise(t,1.1,400,.6,.2); },
 };
-SFX.for = id => id==='palm' ? SFX.chime() : id==='sindhu' ? SFX.splash() : SFX.roar();
+SFX.for = id => id==='palm' ? SFX.chime() : id==='sindhu' ? SFX.splash() : SFX.growl();
 let ambTimer = null;
 function ambient(id){
   clearInterval(ambTimer); ambTimer = null; if (!id) return;
-  const run = () => { if (!actx || !soundOn) return; const t = actx.currentTime;
-    if (id==='palm'){ for(let i=0;i<3;i++) tone(4300+Math.random()*300, t+i*.06, .05, 'sine', .04); if (Math.random()<.3) tone([659,784,988][(Math.random()*3)|0], t+.3, 1.5, 'sine', .04); }
-    if (id==='sindhu'){ noise(t, 1.6, 500+Math.random()*300, .5, .07, 'lowpass'); }
-    if (id==='sher'){ if (Math.random()<.6){ const o=tone(2200,t,.25,'sine',.05); o.frequency.exponentialRampToValueAtTime(3400,t+.2); } }
+  let n = 0;
+  const run = () => { if (!actx || !soundOn) return; const t = actx.currentTime; n++;
+    if (id==='palm'){ if (n%4===1) SFX.wave(); for(let i=0;i<3;i++) tone(4300+Math.random()*300, t+i*.06, .05, 'sine', .03); }
+    if (id==='sindhu'){ noise(t, 1.6, 500+Math.random()*300, .5, .07, 'lowpass'); if (Math.random()<.25) tone([392,440,523][(Math.random()*3)|0], t+.2, 2, 'sine', .035); }
+    if (id==='sher'){ if (Math.random()<.6){ const o=tone(2200,t,.25,'sine',.05); o.frequency.exponentialRampToValueAtTime(3400,t+.2); } noise(t,1.2,1800,.3,.02,'bandpass',.4); }
   };
   run(); ambTimer = setInterval(run, 900);
 }
-['#soundBtn','#wSound','#sSound'].forEach(s => $(s).onclick = e => { e.stopPropagation(); setSound(!soundOn); });
+document.querySelectorAll('.snd').forEach(b => b.onclick = e => { e.stopPropagation(); setSound(!soundOn); });
 
-/* =============== passport =============== */
-const KEY = 'nicobarTide.stamps';
-const getStamps = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ return []; } };
-const setStamps = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(e){} };
-let secretShown = false;
-function renderPassport(){
-  const s = getStamps();
-  $('#dots').innerHTML = STORIES.map(st => `<i class="${s.includes(st.id)?'on':''}"></i>`).join('');
-  $('#stamps').innerHTML = STORIES.map(st => `<div class="stamp ${s.includes(st.id)?'on':''}"><div class="disc" style="background-image:url(${st.thumb})"></div><b>${st.name.split(' ').slice(0,2).join(' ')}</b>${s.includes(st.id)?'Collected':'Not yet'}</div>`).join('');
-  const all = STORIES.every(st => s.includes(st.id));
-  $('#secretSlot').classList.toggle('locked', !all);
-  $('#secretLabel').textContent = all ? '✦ Open the secret story' : `🔒 Secret story · ${s.length}/3`;
-}
-function toast(imgSrc, title, sub){ $('#tImg').src = imgSrc; $('#tTitle').textContent = title; $('#tSub').textContent = sub; const t = $('#toast'); t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2800); }
-function collect(id){
-  const s = getStamps(); if (s.includes(id)) return;
-  s.push(id); setStamps(s); renderPassport();
-  toast(byId(id).thumb, 'Stamp collected', s.length<3 ? `${s.length} of 3 · ${3-s.length} to unlock the secret` : '3 of 3 · secret story unlocked!');
-  if (soundOn) SFX.chime();
-  if (s.length===3 && !secretShown) setTimeout(() => { if (!world.on && !selfie.on) openSecret(); }, 3200);
-}
+/* =============== toast + confetti =============== */
+function toast(ic, title, sub, ms=3200){ const t = $('#toast'), i = $('#tIc');
+  if (ic.startsWith('')){ i.style.backgroundImage = `url(${ic})`; i.innerHTML = ''; } else { i.style.backgroundImage = 'none'; i.innerHTML = icon(ic); }
+  $('#tTitle').textContent = title; $('#tSub').textContent = sub; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), ms); }
 function confetti(){
   const box = document.createElement('div'); box.className='confetti'; const cols = ['#C0643F','#D9A441','#3E7C7B','#5E7F4F','#E9DCC6','#22385A'];
-  for (let i=0;i<70;i++){ const p=document.createElement('i'); p.style.left=Math.random()*100+'vw'; p.style.background=cols[i%cols.length]; p.style.animationDelay=Math.random()*.8+'s'; p.style.animationDuration=2+Math.random()*1.6+'s'; box.appendChild(p); }
+  for (let i=0;i<80;i++){ const p=document.createElement('i'); p.style.left=Math.random()*100+'vw'; p.style.background=cols[i%cols.length]; p.style.animationDelay=Math.random()*.8+'s'; p.style.animationDuration=2+Math.random()*1.6+'s'; box.appendChild(p); }
   document.body.appendChild(box); setTimeout(() => box.remove(), 4500);
 }
-function openSecret(){ secretShown = true; $('#passport').classList.add('hidden'); $('#secret').classList.remove('hidden'); confetti(); if (soundOn) SFX.chime(); }
-$('#passBtn').onclick = () => { renderPassport(); $('#passport').classList.remove('hidden'); };
-$('#closePass').onclick = () => $('#passport').classList.add('hidden');
-$('#passport').onclick = e => { if (e.target.id==='passport') $('#passport').classList.add('hidden'); };
-$('#secretSlot').onclick = () => { if (!$('#secretSlot').classList.contains('locked')) openSecret(); };
-$('#closeSecret').onclick = () => $('#secret').classList.add('hidden');
-$('#resetBtn').onclick = () => { setStamps([]); secretShown = false; renderPassport(); };
-renderPassport();
+
+/* =============== the Tide Hunt =============== */
+const HKEY = 'nicobarTide.hunt';
+const getHunt = () => { try { return Object.assign({ solved:0, seen:false }, JSON.parse(localStorage.getItem(HKEY)) || {}); } catch(e){ return { solved:0, seen:false }; } };
+const setHunt = h => { try { localStorage.setItem(HKEY, JSON.stringify(h)); } catch(e){} };
+function renderHunt(){
+  const h = getHunt();
+  $('#dots').innerHTML = RIDDLES.map((r,i) => `<i class="${i<h.solved?'on':''}"></i>`).join('');
+  let tr = '';
+  RIDDLES.forEach((r,i) => { tr += `<div class="st ${i<h.solved?'done':i===h.solved?'now':''}">${i<h.solved?icon('check'):i+1}</div><div class="ln ${i<h.solved?'done':''}"></div>`; });
+  tr += `<div class="st gift ${h.solved>=3?'open':''}">${icon('gift')}</div>`;
+  $('#track').innerHTML = tr;
+  if (h.solved >= 3){ $('#rNum').textContent = 'ALL RIDDLES SOLVED'; $('#rText').textContent = 'You found all three pieces.\nYour 10% reward is waiting.'; $('#hintBtn').textContent = 'Open my reward'; $('#rHint').classList.add('hidden'); }
+  else { const r = RIDDLES[h.solved]; $('#rNum').textContent = `RIDDLE ${h.solved+1} OF 3`; $('#rText').textContent = r.text; $('#hintBtn').textContent = 'Need a hint?'; $('#rHint').textContent = 'Hint: ' + r.hint; $('#rHint').classList.add('hidden'); }
+}
+function openHunt(){ const h = getHunt(); if (!h.seen){ h.seen = true; setHunt(h); } $('#huntBtn').classList.remove('pulse'); renderHunt(); $('#hunt').classList.remove('hidden'); }
+function openReward(){ $('#hunt').classList.add('hidden'); $('#reward').classList.remove('hidden'); confetti(); if (soundOn) SFX.win(); }
+function huntScan(id){
+  const h = getHunt(); if (h.solved >= 3) return;
+  const want = RIDDLES[h.solved].id;
+  if (id === want){
+    h.solved++; h.seen = true; setHunt(h); renderHunt(); if (soundOn) SFX.chime();
+    if (h.solved < 3) toast('check', `Riddle ${h.solved} solved!`, 'Riddle ' + (h.solved+1) + ' is unlocked. Tap Tide Hunt to read it.', 4200);
+    else { toast('gift', 'All three riddles solved!', 'Your reward is unlocked.', 3000); setTimeout(() => { if (!world.on && !selfie.on) openReward(); }, 2600); }
+  } else if (h.seen) {
+    toast(byId(id).thumb, 'Lovely story, wrong riddle', `This isn’t the answer to riddle ${h.solved+1}. Keep looking!`, 3600);
+  }
+}
+$('#huntBtn').onclick = openHunt;
+$('#closeHunt').onclick = () => $('#hunt').classList.add('hidden');
+$('#hunt').onclick = e => { if (e.target.id==='hunt') $('#hunt').classList.add('hidden'); };
+$('#hintBtn').onclick = () => { if (getHunt().solved >= 3) return openReward(); $('#rHint').classList.remove('hidden'); };
+$('#resetBtn').onclick = () => { setHunt({ solved:0, seen:true }); renderHunt(); };
+$('#closeReward').onclick = () => $('#reward').classList.add('hidden');
+$('#reward').onclick = e => { if (e.target.id==='reward') $('#reward').classList.add('hidden'); };
+$('#copyCode').onclick = async () => { try { await navigator.clipboard.writeText('TIDEHUNT10'); $('#copyCode').textContent = 'Copied'; } catch(e){ $('#copyCode').textContent = 'Code: TIDEHUNT10'; } };
+renderHunt();
+if (getHunt().seen) $('#huntBtn').classList.remove('pulse');
 
 /* =============== TAG AR scenes =============== */
 const W = 1, H = 1.5;
 function addShadow(root, x, y, w, z=.003){ const s = plane(SHADOW, w, w*.32); s.position.set(x, y, z); s.renderOrder = 1; root.add(s); return s; }
+function sparkBurst(root, n, color, origin){
+  const arr = [];
+  for (let i=0;i<n;i++){ const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:SPARK, color, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:0 }));
+    s.userData = { v:new THREE.Vector3((Math.random()-.5)*1.2, Math.random()*.9+.1, Math.random()*.6), life:0, sz:.03+Math.random()*.04 }; s.renderOrder = 20; root.add(s); arr.push(s); }
+  return { fire(){ arr.forEach(s => { s.userData.life = 1; s.position.copy(origin); }); },
+    update(dt){ arr.forEach(s => { const u = s.userData; if (u.life>0){ u.life -= dt*.9; s.position.addScaledVector(u.v, dt*.6); s.material.opacity = Math.max(0,u.life); const z=u.sz*(1+(1-u.life)); s.scale.set(z,z,1); } else s.material.opacity = 0; }); } };
+}
 
 function buildCommon(root){
-  // golden shimmer that sweeps across the real printed tag, plus a sparkle burst
   const sh = plane(shimmerTex(), W*1.02, H*1.02, 'center', { blending:THREE.AdditiveBlending, opacity:0 });
-  sh.position.z = .004; sh.renderOrder = 2; root.add(sh);
-  sh.material.map.wrapS = THREE.ClampToEdgeWrapping; sh.material.map.repeat.set(.5, 1);
+  sh.position.z = .004; sh.renderOrder = 2; root.add(sh); sh.material.map.repeat.set(.5, 1);
   const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(W, H)), new THREE.LineBasicMaterial({ color:0xffe2a0, transparent:true, opacity:0 }));
   edge.position.z = .005; root.add(edge);
   const sparks = [];
@@ -366,29 +414,35 @@ function buildCommon(root){
 }
 
 function buildPalm(root){
-  // pop-up book palm: hinged at its base, it unfolds up and out of the paper, then stays still
+  // Island Night: pop-up palm, a moon rising over the tag, waves rolling out of the bottom
   const tree = plane('palm_tree.webp', 1.02, 1.58, 'bottom'); tree.position.set(.02, -.62, .03); tree.renderOrder = 5; root.add(tree);
   const tsh = addShadow(root, .02, -.6, .7);
-  const bush = plane('palm_leaves.webp', 1.5, 1.0, 'bottom'); bush.position.set(0, -.95, .34); bush.renderOrder = 8; root.add(bush);
+  const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map:MOON, transparent:true, depthWrite:false, opacity:0 })); moon.scale.set(.5,.5,1); moon.renderOrder = 3; root.add(moon);
+  const waveB = plane('wave.webp', 1.5, .49, 'bottom'); waveB.position.set(.05, -.86, .16); waveB.scale.x = -1; waveB.renderOrder = 7; root.add(waveB);
+  const waveF = plane('wave.webp', 1.7, .56, 'bottom'); waveF.position.set(0, -1.0, .34); waveF.renderOrder = 8; root.add(waveF);
   const flies = [];
-  for (let i=0;i<60;i++){ const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:GLOW, color:0xffd27a, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:0 }));
-    s.userData = { b:new THREE.Vector3((Math.random()-.5)*1.4, -.55+Math.random()*1.7, .03+Math.random()*.75), ph:Math.random()*6.28, sp:.6+Math.random()*1.2, sz:.035+Math.random()*.045, off:new THREE.Vector3(), v:new THREE.Vector3(), en:0 };
+  for (let i=0;i<50;i++){ const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:GLOW, color:0xffd27a, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:0 }));
+    s.userData = { b:new THREE.Vector3((Math.random()-.5)*1.4, -.45+Math.random()*1.6, .03+Math.random()*.75), ph:Math.random()*6.28, sp:.6+Math.random()*1.2, sz:.03+Math.random()*.04, off:new THREE.Vector3(), v:new THREE.Vector3(), en:0 };
     s.renderOrder = 12; root.add(s); flies.push(s); }
-  let flyK = 0;
+  let flyK = 0, waveK = 0, splash = 0;
   const enter = [
-    // fold up: starts lying flat on the tag (rotated forward), unfolds to standing with a slight lean
     { d:.7, dur:1.3, e:E.out, f:k => { tree.rotation.x = lerp(1.45, .22, k); tree.material.opacity = clamp(k*4); tsh.material.opacity = k*.8; } },
-    { d:1.3, dur:1.0, e:E.out, f:k => { bush.rotation.x = lerp(1.4, .1, k); bush.material.opacity = clamp(k*4); } },
+    { d:1.0, dur:1.6, e:E.out, f:k => { moon.position.set(.33, lerp(.45, .9, k), .25); moon.material.opacity = k; } },
+    { d:1.2, dur:1.2, e:E.out, f:k => { waveK = k; } },
     { d:1.8, dur:1.4, e:E.out, f:k => { flyK = k; } },
   ];
   function update(t, dt){
+    const roll = Math.sin(t*1.3), roll2 = Math.sin(t*1.3 + 1.7);
+    waveF.position.y = lerp(-1.35, -1.0, waveK) + roll*.03 + splash*.05; waveF.position.x = Math.sin(t*.65)*.05; waveF.scale.set(1 + roll*.03, Math.max(waveK,.001)*(1 + roll*.08 + splash*.25), 1); waveF.material.opacity = clamp(waveK*3);
+    waveB.position.y = lerp(-1.1, -.86, waveK) + roll2*.025; waveB.position.x = .05 - Math.sin(t*.55)*.05; waveB.scale.set(-(1 + roll2*.03), Math.max(waveK,.001)*(1 + roll2*.07), 1); waveB.material.opacity = clamp(waveK*3)*.95;
+    splash *= .95;
     flies.forEach(s => { const u = s.userData;
       u.off.addScaledVector(u.v, dt*u.en); u.en *= .965; u.off.multiplyScalar(.985);
       s.position.set(u.b.x + Math.sin(t*u.sp+u.ph)*.05 + u.off.x, lerp(-.6, u.b.y, flyK) + Math.cos(t*u.sp*.8+u.ph)*.06 + u.off.y, lerp(.02, u.b.z, flyK) + Math.sin(t*.5+u.ph)*.04 + u.off.z);
       const tw = .45 + .55*Math.max(0, Math.sin(t*2.4*u.sp+u.ph));
       s.material.opacity = flyK * clamp(tw + u.en*1.2); const z = u.sz * (1 + u.en*1.6); s.scale.set(z, z, 1); });
   }
-  function tap(){ flies.forEach(s => { const u = s.userData; u.v.set(u.b.x+(Math.random()-.5)*.6, u.b.y-.2+(Math.random()-.5)*.6, .3+Math.random()*.6).normalize().multiplyScalar(1.2+Math.random()*1.2); u.en = 1; }); SFX.chime(); }
+  function tap(){ splash = 1; flies.forEach(s => { const u = s.userData; u.v.set(u.b.x+(Math.random()-.5)*.6, u.b.y-.2+(Math.random()-.5)*.6, .3+Math.random()*.6).normalize().multiplyScalar(1.2+Math.random()*1.2); u.en = 1; }); SFX.chime(); }
   return { enter, update, tap };
 }
 
@@ -397,18 +451,24 @@ function buildSindhu(root){
   const lotus = plane('sindhu_lotus.webp', .62, .43, 'bottom'); lotus.position.set(-.42, -.5, .32); lotus.renderOrder = 9; root.add(lotus);
   const lotus2 = plane('sindhu_lotus.webp', .36, .25, 'bottom'); lotus2.position.set(.42, -.7, .62); lotus2.renderOrder = 9; root.add(lotus2);
   const boat = plane('sindhu_boat.webp', .4, .26, 'bottom'); boat.renderOrder = 10; root.add(boat);
+  const diyas = [[.36,-.35,.28],[-.2,-.78,.55],[.12,-.95,.75]].map(([x,y,z]) => { const d = plane('diya.webp', .2, .125, 'bottom'); d.position.set(x,y,z); d.renderOrder = 9; root.add(d);
+    const f = new THREE.Sprite(new THREE.SpriteMaterial({ map:FLAME, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:0 })); f.renderOrder = 13; root.add(f); return { d, f, x, y, z, ph:Math.random()*6 }; });
   const ripples = [];
   for (let i=0;i<14;i++){ const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:WATER, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:0 })); s.userData={ life:0, v:new THREE.Vector3() }; s.renderOrder = 11; root.add(s); ripples.push(s); }
   const onRiver = (s, lift=.03) => { const xo = Math.sin(s*Math.PI*2.6 + .6)*.2; const p = new THREE.Vector3(xo, -s*RH, lift); river.updateMatrix(); return p.applyMatrix4(river.matrix); };
-  let sail = -1, boatK = 0;
+  let sail = -1, boatK = 0, diyaK = 0, glow = 0;
   const enter = [
     { d:.7, dur:1.3, e:E.out, f:k => { river.scale.set(1, Math.max(k,.001), 1); river.material.opacity = clamp(k*3); } },
     { d:1.4, dur:.8, e:E.back, f:k => { boatK = Math.max(k,.001); } },
     { d:1.6, dur:.9, e:E.back, f:k => { lotus.scale.set(Math.max(k,.001), Math.max(k,.001), 1); lotus2.scale.set(-Math.max(k,.001), Math.max(k,.001), 1); } },
+    { d:2.0, dur:.9, e:E.back, f:k => { diyaK = Math.max(k,.001); } },
   ];
   function update(t, dt){
     river.material.map.offset.x = Math.sin(t*1.4)*.004; river.material.color.setScalar(.92 + Math.sin(t*2)*.08);
     lotus.position.y = -.5 + Math.sin(t*1.3)*.012; lotus2.position.y = -.7 + Math.sin(t*1.1+1)*.015;
+    glow *= .97;
+    diyas.forEach(o => { const bob = Math.sin(t*1.4+o.ph)*.012; o.d.position.set(o.x, o.y+bob, o.z); o.d.scale.set(diyaK, diyaK, 1);
+      o.f.position.set(o.x+.035*diyaK, o.y+bob+.15*diyaK, o.z+.01); const fl = .85 + Math.sin(t*13+o.ph)*.08 + Math.sin(t*7.3+o.ph)*.07; const s = .12*diyaK*fl*(1+glow*1.5); o.f.scale.set(s, s*1.3, 1); o.f.material.opacity = diyaK>.01 ? .9 : 0; });
     let s = .3;
     if (sail >= 0){ sail += dt/3.6; s = lerp(.3, 1.05, E.inout(Math.min(sail,1))); if (sail > 1){ sail = -1; s = .3; } }
     boat.position.copy(onRiver(s, .02 + Math.sin(t*3)*.008)); boat.rotation.z = Math.sin(t*2.2)*.06; boat.rotation.y = Math.sin(t*.7)*.25;
@@ -416,32 +476,36 @@ function buildSindhu(root){
     boat.material.opacity = fade; boat.scale.set(boatK*grow, boatK*grow, 1);
     ripples.forEach(r => { const u = r.userData; if (u.life>0){ u.life -= dt*1.4; r.position.addScaledVector(u.v, dt); r.material.opacity = Math.max(0,u.life); const z=.03+(1-u.life)*.06; r.scale.set(z,z,1); } else r.material.opacity = 0; });
   }
-  function tap(){ if (sail < 0) sail = 0; ripples.forEach(r => { const u = r.userData; u.life = 1; r.position.copy(boat.position); u.v.set((Math.random()-.5)*.8, Math.random()*.6, Math.random()*.5); }); SFX.splash(); }
+  function tap(){ if (sail < 0) sail = 0; glow = 1; ripples.forEach(r => { const u = r.userData; u.life = 1; r.position.copy(boat.position); u.v.set((Math.random()-.5)*.8, Math.random()*.6, Math.random()*.5); }); SFX.splash(); }
   return { enter, update, tap };
 }
 
 function buildSher(root){
+  // Deep Forest: the tiger rises out of the tag between two fern clumps
   const tiger = plane('sher_tiger.webp', 1.0, .667, 'bottom'); tiger.position.set(0, -.75, .1); tiger.renderOrder = 4; root.add(tiger);
   const tsh = addShadow(root, 0, -.74, .8);
-  const lr = plane('sher_leaves.webp', .78, 1.2, 'bottom'); lr.renderOrder = 9; root.add(lr);
-  const ll = plane('sher_leaves.webp', .78, 1.2, 'bottom'); ll.renderOrder = 9; root.add(ll);
-  const bubble = plane(BUBBLE, .56, .39); bubble.position.set(.42, .18, .42); bubble.renderOrder = 15; bubble.visible = false; root.add(bubble);
-  let roar = 0, bub = 0, part = 0, rise = 0;
+  const fl = plane('fern.webp', .95, .475, 'bottom'); fl.renderOrder = 9; root.add(fl);
+  const fr = plane('fern.webp', .95, .475, 'bottom'); fr.renderOrder = 9; root.add(fr);
+  const motes = [];
+  for (let i=0;i<26;i++){ const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:MOTE, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:0 }));
+    s.userData = { b:new THREE.Vector3((Math.random()-.5)*1.3, -.6+Math.random()*1.5, .05+Math.random()*.5), ph:Math.random()*6.28, sp:.3+Math.random()*.6, sz:.02+Math.random()*.03 }; s.renderOrder = 12; root.add(s); motes.push(s); }
+  const burst = sparkBurst(root, 24, 0xffd98a, new THREE.Vector3(0, -.35, .25));
+  let shake = 0, part = 0, rise = 0, moteK = 0;
   const enter = [
     { d:.7, dur:1.0, e:E.out, f:k => { part = k; } },
     { d:1.1, dur:1.1, e:E.out, f:k => { rise = k; tiger.material.opacity = clamp(k*4); tsh.material.opacity = k*.8; } },
+    { d:1.6, dur:1.2, e:E.out, f:k => { moteK = k; } },
   ];
   function update(t, dt){
-    const lf = Math.max(part,.001);
-    lr.scale.set(lf, lf, 1); ll.scale.set(-lf, lf, 1);
-    lr.position.set(lerp(.1, .44, part) + Math.sin(t*13)*.012*roar, -.98, .3); ll.position.set(-lerp(.1, .44, part) - Math.sin(t*13)*.012*roar, -.98, .3);
-    lr.rotation.z = -.08*part; ll.rotation.z = .08*part;
-    const pop = 1 + Math.sin(Math.min(roar,1)*Math.PI)*.12;
-    tiger.scale.set(pop, Math.max(rise,.001)*pop, 1); tiger.rotation.x = lerp(1.2, 0, rise); tiger.rotation.z = Math.sin(t*28)*.025*roar;
-    roar = Math.max(0, roar - dt*1.1);
-    if (bub > 0){ bub -= dt; bubble.visible = true; const k = clamp((1.6-bub)/.25); const s = E.back(k)*(bub<.25?bub/.25:1); bubble.scale.set(Math.max(s,.001), Math.max(s,.001), 1); bubble.rotation.z = Math.sin(t*10)*.05; } else bubble.visible = false;
+    const s = Math.max(part,.001), sh = Math.sin(t*28)*.012*shake;
+    fl.scale.set(-s, s, 1); fr.scale.set(s, s, 1);
+    fl.position.set(-lerp(.12, .36, part) - sh, -.84, .3); fr.position.set(lerp(.12, .36, part) + sh, -.84, .3);
+    const pop = 1 + Math.sin(Math.min(shake,1)*Math.PI)*.08;
+    tiger.scale.set(pop, Math.max(rise,.001)*pop, 1); tiger.rotation.x = lerp(1.2, 0, rise); tiger.rotation.z = Math.sin(t*26)*.02*shake;
+    shake = Math.max(0, shake - dt*1.2); burst.update(dt);
+    motes.forEach(m => { const u = m.userData; m.position.set(u.b.x + Math.sin(t*u.sp+u.ph)*.06, u.b.y + Math.sin(t*u.sp*.7+u.ph)*.08, u.b.z); m.material.opacity = moteK*(.3+.5*Math.max(0,Math.sin(t*1.5*u.sp+u.ph))); m.scale.set(u.sz,u.sz,1); });
   }
-  function tap(){ roar = 1; bub = 1.6; SFX.roar(); }
+  function tap(){ shake = 1; burst.fire(); SFX.growl(); }
   return { enter, update, tap };
 }
 
@@ -456,30 +520,35 @@ function loading(on, text){ $('#loader').classList.toggle('hidden', !on); if (te
 async function startAR(){
   if (!mind){
     mind = new MindARThree({ container: $('#ar'), imageTargetSrc: 'targets.mind', maxTrack: 1, uiLoading:'no', uiScanning:'no', uiError:'no', filterMinCF: .0001, filterBeta: .004, missTolerance: 8, warmupTolerance: 3 });
-    const { renderer } = mind; renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    mind.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     const builders = [buildPalm, buildSindhu, buildSher];
     STORIES.forEach((st, i) => {
       const anchor = mind.addAnchor(i);
-      const root = new THREE.Group(); anchor.group.add(root);
+      const root = new THREE.Group(); root.visible = false; anchor.group.add(root);
       const sc = builders[i](root);
-      const S = { st, items:[...buildCommon(root), ...sc.enter], update: sc.update, tap: sc.tap, t0: 0, shimmered:false, found:false };
+      const S = { st, root, items:[...buildCommon(root), ...sc.enter], update: sc.update, tap: sc.tap, t0: 0, shimmered:false, found:false };
       S.items.forEach(it => it.f(0));
       anchor.onTargetFound = () => {
+        scenes.forEach(o => { if (o !== S){ o.found = false; o.root.visible = false; } });
         S.found = true; active = S; lastStory = st;
         const skip = revealed.has(st.id);
         S.t0 = now() - (skip ? 1.2 : 0); S.shimmered = skip;
         showStory(st); ambient(st.id);
-        if (!skip) { revealed.add(st.id); setTimeout(() => collect(st.id), 2400); }
+        if (!skip) revealed.add(st.id);
+        clearTimeout(S.hs); S.hs = setTimeout(() => { if (S.found) huntScan(st.id); }, 2400);
       };
-      anchor.onTargetLost = () => { S.found = false; if (active===S) { active = null; ambient(null); setTimeout(() => { if (!active) hideStory(); }, 1500); } };
+      anchor.onTargetLost = () => { S.found = false; S.root.visible = false; if (active===S) { active = null; ambient(null); setTimeout(() => { if (!active) hideStory(); }, 1500); } };
       scenes.push(S);
     });
   }
+  scenes.forEach(S => { S.found = false; S.root.visible = false; }); active = null;
   await mind.start(); arRunning = true;
   let last = now();
   mind.renderer.setAnimationLoop(() => {
     const t = now(), dt = Math.min(.05, t-last); last = t;
-    scenes.forEach(S => { if (!S.found) return;
+    scenes.forEach(S => {
+      S.root.visible = S.found;          // a scene only shows while its own tag is in view
+      if (!S.found) return;
       const lt = t - S.t0;
       if (!S.shimmered && lt >= .05) { S.shimmered = true; if (soundOn) SFX.shimmer(); }
       S.items.forEach(it => { const k = clamp((lt-it.d)/it.dur); it.f((it.e||E.out)(k)); });
@@ -488,7 +557,7 @@ async function startAR(){
     mind.renderer.render(mind.scene, mind.camera);
   });
 }
-async function stopAR(){ if (mind && arRunning){ mind.renderer.setAnimationLoop(null); try { await mind.stop(); } catch(e){} arRunning = false; } active = null; ambient(null); hideStory(); $('#scan').classList.add('hidden'); }
+async function stopAR(){ if (mind && arRunning){ mind.renderer.setAnimationLoop(null); try { await mind.stop(); } catch(e){} arRunning = false; } scenes.forEach(S => { S.found = false; S.root.visible = false; }); active = null; ambient(null); hideStory(); $('#scan').classList.add('hidden'); }
 
 async function start(){
   $('#intro').classList.add('hidden'); loading(true, 'Waking up the stories…');
@@ -496,19 +565,18 @@ async function start(){
   try {
     await startAR();
     loading(false); $('#hud').classList.remove('hidden'); $('#scan').classList.remove('hidden');
+    if (!getHunt().seen) setTimeout(() => toast('compass', 'The Tide Hunt is on', 'Tap Tide Hunt for your first riddle.', 4200), 900);
   } catch (e) { fail(e); }
 }
 function fail(e){
   console.error(e); loading(false); $('#err').classList.remove('hidden');
-  $('#errText').textContent = (e && e.name==='NotAllowedError') ? 'Camera access was blocked. Allow the camera for this site in your browser settings, then try again.' : 'Could not start the camera. Open this page in Safari (iPhone) or Chrome (Android) over https, allow the camera, then try again. (' + (e && e.message || e) + ')';
+  $('#errText').textContent = (e && e.name==='NotAllowedError') ? 'Camera access was blocked. Allow the camera for this site in your browser settings, then try again.' : 'Could not start the camera. Open this page in Safari (iPhone) or Chrome (Android), allow the camera, then try again. (' + (e && e.message || e) + ')';
 }
 $('#startBtn').onclick = start;
 $('#ar').addEventListener('pointerdown', () => { if (active && now() - active.t0 > 1.8) active.tap(); });
 
-/* =============== camera helpers for the two modes =============== */
-async function openCam(facing){
-  return navigator.mediaDevices.getUserMedia({ audio:false, video:{ facingMode: facing, width:{ ideal:1280 }, height:{ ideal:720 } } });
-}
+/* =============== camera + photo helpers =============== */
+async function openCam(facing){ return navigator.mediaDevices.getUserMedia({ audio:false, video:{ facingMode: facing, width:{ ideal:1280 }, height:{ ideal:720 } } }); }
 function stopStream(s){ if (s) s.getTracks().forEach(t => t.stop()); }
 function coverRect(sw, sh, dw, dh){ const s = Math.max(dw/sw, dh/sh); const w = sw*s, h = sh*s; return [ (dw-w)/2, (dh-h)/2, w, h ]; }
 async function askMotion(){
@@ -538,11 +606,11 @@ function flash(el){ el.classList.remove('go'); void el.offsetWidth; el.classList
 /* =============== 360 "Step into the story" =============== */
 const world = { on:false };
 (function(){
-  const cv = $('#wc'), video = $('#wv');
-  let renderer, scene, camera, rig, items = [], story = null, stream = null, raf = 0, q = new THREE.Quaternion(), hasGyro = false, yaw0 = null, drag = { yaw:0, pitch:0 };
-  let tiger = null, tigerSeen = false, bubble = null, bub = 0, roar = 0, boats = [], flies = [], energy = 0, hintTimer = 0;
-  const zee = new THREE.Vector3(0,0,1), euler = new THREE.Euler(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(-Math.sqrt(.5),0,0,Math.sqrt(.5));
-  let ori = null;
+  const cv = $('#wc'), bgc = $('#wbg'), bx = bgc.getContext('2d'), video = $('#wv');
+  const FLOOR = -1.45;
+  let renderer, scene, camera, rig, items = [], story = null, stream = null, raf = 0, hasGyro = false, yaw0 = null, drag = { yaw:0, pitch:0 }, ori = null;
+  let updaters = [], tapFns = [], hintTimer = 0, lastT = 0;
+  const q = new THREE.Quaternion(), zee = new THREE.Vector3(0,0,1), euler = new THREE.Euler(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(-Math.sqrt(.5),0,0,Math.sqrt(.5));
   function onOri(e){ if (e.alpha==null && e.beta==null) return; ori = e; hasGyro = true; }
   function setFromOri(){
     const a = THREE.MathUtils.degToRad(ori.alpha||0), b = THREE.MathUtils.degToRad(ori.beta||0), g = THREE.MathUtils.degToRad(ori.gamma||0);
@@ -551,76 +619,155 @@ const world = { on:false };
     camera.quaternion.copy(q);
     if (yaw0 === null){ const f = new THREE.Vector3(0,0,-1).applyQuaternion(q); yaw0 = Math.atan2(-f.x, -f.z); rig.rotation.y = -yaw0; }
   }
-  // billboard placed on a ring around the viewer
+  const ring = (yawDeg, dist) => { const a = THREE.MathUtils.degToRad(yawDeg); return [Math.sin(a)*dist, -Math.cos(a)*dist]; };
+  function add(o){ scene.add(o); items.push(o); return o; }
+  // upright painted cut-out standing on the ground, facing the viewer
   function place(map, w, h, yawDeg, y, dist, opts={}){
-    const { mirror, ...mo } = opts; const m = plane(map, w, h, 'bottom', mo); const a = THREE.MathUtils.degToRad(yawDeg);
-    m.position.set(Math.sin(a)*dist, y, -Math.cos(a)*dist); m.lookAt(0, y + h*.3, 0); if (mirror) m.scale.x = -1;
-    scene.add(m); items.push(m); m.userData.base = m.position.clone(); m.userData.ph = Math.random()*6; return m;
+    const { mirror, ...mo } = opts; const m = add(plane(map, w, h, 'bottom', mo)); const [x, z] = ring(yawDeg, dist);
+    m.position.set(x, y, z); m.lookAt(0, y, 0); if (mirror) m.scale.x = -1; m.userData.ph = Math.random()*6; return m;
   }
-  function fireflies(n, rMin, rMax, yMin, yMax, color=0xffd27a, map=GLOW){
+  // painted texture laid on the floor, fading softly at its edge
+  function floorDisc(url, radius, repeat, y=FLOOR, opacity=1, inner=.55){
+    const t = tex(url).clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.repeat.set(repeat, repeat);
+    const m = new THREE.Mesh(new THREE.CircleGeometry(radius, 72), new THREE.MeshBasicMaterial({ map:t, alphaMap:radialAlpha(inner), transparent:true, opacity, depthWrite:false }));
+    m.rotation.x = -Math.PI/2; m.position.y = y; m.renderOrder = -2; return add(m);
+  }
+  function sprites(n, map, color, gen){
     const arr = [];
-    for (let i=0;i<n;i++){ const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, color, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:0 }));
-      const a = Math.random()*Math.PI*2, r = rMin + Math.random()*(rMax-rMin);
-      s.userData = { b:new THREE.Vector3(Math.sin(a)*r, yMin+Math.random()*(yMax-yMin), -Math.cos(a)*r), ph:Math.random()*6.28, sp:.4+Math.random(), sz:(.05+Math.random()*.08)*(r/2.5), off:new THREE.Vector3(), v:new THREE.Vector3() };
-      scene.add(s); items.push(s); arr.push(s); }
+    for (let i=0;i<n;i++){ const s = add(new THREE.Sprite(new THREE.SpriteMaterial({ map, color, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:0 }))); s.userData = gen(i); arr.push(s); }
     return arr;
   }
-  function moonTex(){ const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'); const g=x.createRadialGradient(128,128,40,128,128,128); g.addColorStop(0,'rgba(255,240,200,.35)'); g.addColorStop(1,'rgba(255,240,200,0)'); x.fillStyle=g; x.fillRect(0,0,256,256);
-    x.fillStyle='#fff3d1'; x.beginPath(); x.arc(128,128,52,0,Math.PI*2); x.fill(); x.globalCompositeOperation='destination-out'; x.beginPath(); x.arc(150,112,48,0,Math.PI*2); x.fill(); return canvasTex(c); }
+  function floaters(arr, t, energy){
+    arr.forEach(s => { const u = s.userData; u.off = u.off || new THREE.Vector3(); u.v = u.v || new THREE.Vector3();
+      u.off.addScaledVector(u.v, 1/60*energy); u.off.multiplyScalar(.985);
+      s.position.set(u.b.x + Math.sin(t*u.sp+u.ph)*.15 + u.off.x, u.b.y + Math.cos(t*u.sp*.7+u.ph)*.12 + u.off.y, u.b.z + Math.sin(t*.5+u.ph)*.15 + u.off.z);
+      s.material.opacity = clamp((u.base||.35) + .6*Math.max(0, Math.sin(t*2*u.sp+u.ph)) + energy); const z = u.sz*(1+energy*1.2); s.scale.set(z,z,1); });
+  }
+  const randRing = (rMin, rMax, yMin, yMax) => { const a = Math.random()*Math.PI*2, r = rMin + Math.random()*(rMax-rMin); return new THREE.Vector3(Math.sin(a)*r, yMin+Math.random()*(yMax-yMin), -Math.cos(a)*r); };
+
+  /* ---------- ISLAND NIGHT: beach, sea, rolling waves, palms, moon ---------- */
+  function buildIsland(){
+    floorDisc('sand.jpg', 6.5, 4, FLOOR, 1, .5);
+    // the sea in front of you, from the shoreline out to the horizon
+    const st = tex('night_sea.jpg').clone(); st.needsUpdate = true; st.wrapS = st.wrapT = THREE.MirroredRepeatWrapping; st.repeat.set(10, 7);
+    const ac = document.createElement('canvas'); ac.width = 4; ac.height = 256; const ax = ac.getContext('2d'); const ag = ax.createLinearGradient(0,0,0,256); ag.addColorStop(0,'#000'); ag.addColorStop(.06,'#fff'); ag.addColorStop(.85,'#fff'); ag.addColorStop(1,'#000'); ax.fillStyle = ag; ax.fillRect(0,0,4,256);
+    const sea = add(new THREE.Mesh(new THREE.PlaneGeometry(46, 30), new THREE.MeshBasicMaterial({ map:st, alphaMap:new THREE.CanvasTexture(ac), transparent:true, depthWrite:false })));
+    sea.rotation.x = -Math.PI/2; sea.position.set(0, FLOOR+.01, -(2.6+15)); sea.renderOrder = -1;
+    // rolling waves that travel in toward the shore and break
+    const waves = [];
+    for (let i=0;i<5;i++){ const w = add(plane('wave.webp', 4.4, 1.45, 'bottom')); w.userData = { yaw:-30 + i*15 + (Math.random()-.5)*8, phase:i/5, mirror:i%2 }; waves.push(w); }
+    // palms along the shore and behind you
+    for (let i=0;i<10;i++){ const a = 50 + i*26 + (Math.random()-.5)*8; place('palm_tree.webp', 2.3, 3.6, a, FLOOR, 3.6 + (i%3)*.9, { mirror:i%2 }); }
+    place('palm_tree.webp', 2.6, 4, -62, FLOOR, 4.4); place('palm_tree.webp', 2.4, 3.8, 60, FLOOR, 4.8, { mirror:true });
+    const moon = add(new THREE.Sprite(new THREE.SpriteMaterial({ map:MOON, transparent:true, depthWrite:false }))); moon.position.set(...(() => { const [x,z] = ring(14, 14); return [x, 4.2, z]; })()); moon.scale.set(3.4, 3.4, 1);
+    const stars = sprites(60, SPARK, 0xf3f6ff, () => ({ b:(() => { const v = randRing(10, 14, 2.5, 9); return v; })(), ph:Math.random()*6, sp:.2+Math.random()*.4, sz:.05+Math.random()*.07, base:.2 }));
+    const flies = sprites(70, GLOW, 0xffd27a, () => ({ b:randRing(1.2, 5, -1.1, 1.8), ph:Math.random()*6, sp:.4+Math.random(), sz:.05+Math.random()*.07 }));
+    let energy = 0, surge = 0;
+    updaters.push((t, dt) => {
+      st.offset.y = (t*.012) % 1; st.offset.x = Math.sin(t*.1)*.02;
+      waves.forEach(w => { const u = w.userData; const k = ((t/9 + u.phase) + surge*.0) % 1; // 0 far -> 1 at the shore
+        const dist = lerp(15, 3.6, E.inout(k)); const [x, z] = ring(u.yaw, dist); w.position.set(x, FLOOR - .25 + Math.sin(k*Math.PI)*.15 - (k>.85 ? (k-.85)*3 : 0), z); w.lookAt(0, w.position.y, 0);
+        const sc = 1 + (k>.8 ? (k-.8)*1.5 : 0); w.scale.set(u.mirror ? -sc : sc, (k>.85 ? Math.max(.05, 1-(k-.85)*6) : 1) * (1 + surge*.25), 1);
+        w.material.opacity = clamp(k*5) * clamp((1-k)*9); });
+      energy *= .97; surge *= .96;
+      floaters(flies, t, energy); floaters(stars, t, 0);
+      moon.material.opacity = .95 + Math.sin(t*.8)*.05;
+    });
+    tapFns.push(() => { energy = 1; surge = 1; flies.forEach(s => s.userData.v = new THREE.Vector3(Math.random()-.5, Math.random()-.3, Math.random()-.5).normalize().multiplyScalar(1.5)); SFX.wave(); SFX.chime(); });
+    return 'Turn around slowly';
+  }
+
+  /* ---------- RIVER AT SUNSET: the floor becomes water, lotuses, lamps, temples ---------- */
+  function buildRiver(){
+    const water = floorDisc('river_water.jpg', 8, 6, FLOOR, 1, .6);
+    const wt = water.material.map;
+    const t1 = place('temple.webp', 4.8, 3.2, -58, FLOOR - .35, 5.6);
+    const t2 = place('temple.webp', 4.2, 2.8, 118, FLOOR - .35, 6.2, { mirror:true });
+    const lotuses = [];
+    for (let i=0;i<11;i++){ const a = -170 + i*33 + (Math.random()-.5)*14, d = 2.2 + (i%3)*1.0 + Math.random()*.6; const l = place('sindhu_lotus.webp', .72, .5, a, FLOOR - .05, d, { mirror:i%2 }); l.userData.base = l.position.clone(); lotuses.push(l); }
+    const diyas = [];
+    for (let i=0;i<14;i++){ const a = Math.random()*360, d = 1.6 + Math.random()*4; const dy = place('diya.webp', .36, .225, a, FLOOR - .02, d);
+      const f = add(new THREE.Sprite(new THREE.SpriteMaterial({ map:FLAME, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending })));
+      dy.userData.orbit = { a, d, sp:(Math.random()<.5?-1:1)*(1.2+Math.random()*1.5), ph:Math.random()*6 }; dy.userData.f = f; diyas.push(dy); }
+    const boats = [];
+    for (let i=0;i<3;i++){ const b = place('sindhu_boat.webp', .75, .48, i*120, FLOOR, 3.2); b.userData.orbit = { a:i*120, r:2.8+i*.6, sp:5+i*1.5 }; boats.push(b); }
+    const glints = sprites(80, WATER, 0xfff0c8, () => ({ b:randRing(1, 7, FLOOR+.02, FLOOR+.06), ph:Math.random()*6, sp:.6+Math.random(), sz:.04+Math.random()*.06, base:.1 }));
+    let energy = 0;
+    updaters.push((t, dt) => {
+      wt.offset.set(Math.sin(t*.07)*.05, (t*.02) % 1);
+      energy *= .97;
+      lotuses.forEach(l => { l.position.y = l.userData.base.y + Math.sin(t*1.2 + l.userData.ph)*.02; l.rotation.z = Math.sin(t*.9 + l.userData.ph)*.03; });
+      diyas.forEach(dy => { const o = dy.userData.orbit; o.a += dt*o.sp*(1+energy*3); const [x, z] = ring(o.a, o.d); dy.position.set(x, FLOOR - .02 + Math.sin(t*1.5+o.ph)*.02, z); dy.lookAt(0, dy.position.y, 0);
+        const f = dy.userData.f; f.position.set(x + Math.sin(THREE.MathUtils.degToRad(o.a))*0 , dy.position.y + .24, z); const fl = .85 + Math.sin(t*13+o.ph)*.08 + Math.sin(t*7.3+o.ph)*.07; const s = .22*fl*(1+energy*1.2); f.scale.set(s, s*1.35, 1); });
+      boats.forEach(b => { const o = b.userData.orbit; o.a += dt*(o.sp + energy*30); const [x, z] = ring(o.a, o.r); b.position.set(x, FLOOR - .02 + Math.sin(t*2+o.r)*.03, z); b.lookAt(0, b.position.y, 0); });
+      floaters(glints, t, energy*.5);
+    });
+    tapFns.push(() => { energy = 1; SFX.splash(); });
+    return 'Look down: the river is all around you';
+  }
+
+  /* ---------- DEEP FOREST: tall trees, ferns, a tiger walking behind you ---------- */
+  function buildForest(){
+    const fc = document.createElement('canvas'); fc.width = fc.height = 4; const fx = fc.getContext('2d'); fx.fillStyle = '#16301a'; fx.fillRect(0,0,4,4);
+    const floor = add(new THREE.Mesh(new THREE.CircleGeometry(9, 64), new THREE.MeshBasicMaterial({ map:canvasTex(fc), alphaMap:radialAlpha(.35), transparent:true, opacity:.7, depthWrite:false })));
+    floor.rotation.x = -Math.PI/2; floor.position.y = FLOOR; floor.renderOrder = -2;
+    for (let i=0;i<16;i++){ const a = -180 + i*22.5 + (Math.random()-.5)*8; const d = 4.2 + (i%3)*1.3 + Math.random()*.6; place(i%2 ? 'tree2.webp' : 'tree1.webp', 3.9, 5.85, a, FLOOR, d, { mirror:(i%4)>1 }); }
+    for (let i=0;i<14;i++){ const a = -180 + i*25.7 + (Math.random()-.5)*10; const behind = Math.abs(((a%360)+360)%360 - 180) < 40; place('fern.webp', behind ? 1.8 : 2.6, behind ? .9 : 1.3, a, FLOOR, behind ? 3.3 : 2.4 + (i%2)*.5, { mirror:i%2 }); }
+    // the walking tiger (18-frame walk cycle cut from the video)
+    const sheet = tex('tiger_walk_sheet.webp').clone(); sheet.needsUpdate = true; sheet.repeat.set(1/6, 1/3);
+    const tiger = add(plane(sheet, 2.3, 1.16, 'bottom')); tiger.renderOrder = 2;
+    const tsh = add(plane(SHADOW, 2.0, .5)); tsh.rotation.x = -Math.PI/2; tsh.material.opacity = .6;
+    const motes = sprites(60, MOTE, 0xffffff, () => ({ b:randRing(1.2, 5, -1.2, 2.2), ph:Math.random()*6, sp:.3+Math.random()*.6, sz:.04+Math.random()*.06, base:.15 }));
+    let pos = 0, dir = 1, energy = 0, growled = false, speedUp = 0;
+    const A0 = 140, A1 = 220, R = 4.0;
+    updaters.push((t, dt) => {
+      speedUp *= .97; energy *= .97;
+      pos += dt * dir * (1/10) * (1 + speedUp*1.5);
+      if (pos > 1){ pos = 1; dir = -1; } if (pos < 0){ pos = 0; dir = 1; }
+      const a = lerp(A0, A1, pos), [x, z] = ring(a, R);
+      tiger.position.set(x, FLOOR + Math.abs(Math.sin(t*4.5))*.015, z); tiger.lookAt(0, tiger.position.y, 0);
+      tiger.scale.x = dir > 0 ? 1 : -1;
+      tsh.position.set(x, FLOOR + .01, z);
+      const fr = Math.floor(t * 20 * (1 + speedUp*.6)) % 18; sheet.offset.set((fr % 6)/6, 1 - (Math.floor(fr/6)+1)/3);
+      const fade = clamp(Math.min(pos, 1-pos)*12 + .3); tiger.material.opacity = fade;
+      floaters(motes, t, energy*.6);
+      // when the tiger first comes into view, it growls
+      const wp = new THREE.Vector3(); tiger.getWorldPosition(wp); const f = new THREE.Vector3(0,0,-1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()));
+      if (!growled && f.angleTo(wp.normalize()) < .5){ growled = true; SFX.growl(); $('#wHint').style.opacity = 0; }
+      if (!growled && now() - hintTimer > 4){ $('#wHint').textContent = 'Something is moving behind you'; $('#wHint').style.opacity = 1; }
+    });
+    tapFns.push(() => { energy = 1; speedUp = 1; motes.forEach(s => s.userData.v = new THREE.Vector3(Math.random()-.5, Math.random()-.3, Math.random()-.5).normalize().multiplyScalar(1.2)); SFX.growl(); });
+    return 'Turn around slowly';
+  }
+
   function build(id){
-    items.forEach(o => scene.remove(o)); items = []; boats = []; flies = []; tiger = null; bubble = null; tigerSeen = false;
-    const floor = -1.55;
-    if (id==='palm'){
-      for (let i=0;i<12;i++) place('palm_tree.webp', 2.2, 3.4, -165 + i*30 + (i%2?8:-6), floor, 4.4 + (i%3)*.8, { mirror:i%2 });
-      for (let i=0;i<10;i++) place('palm_leaves.webp', 2.6, 1.7, -170 + i*36, floor, 3.0+(i%2)*.6, { mirror:i%2 });
-      const moon = place(moonTex(), 1.4, 1.4, 25, 2.2, 8, { blending:THREE.AdditiveBlending }); moon.userData.static = true;
-      flies = fireflies(180, 1.0, 5.5, -1.3, 2.6);
-    }
-    if (id==='sindhu'){
-      [-150,-100,-55,-15,30,70,115,165].forEach((a,i) => place('sindhu_lotus.webp', 1.1, .76, a, floor+.05, 2.2+(i%3)*.7, { mirror:i%2 }));
-      for (let i=0;i<5;i++){ const b = place('sindhu_boat.webp', .7, .45, i*72, floor+.1, 3); b.userData.orbit = { a:i*72, r:2.6+(i%2)*.8, sp:6+i*1.5 }; boats.push(b); }
-      [0,120,240].forEach(a => { const r = plane('sindhu_river.webp', 1.6, 4.2, 'bottom'); r.rotation.x = -Math.PI/2; r.rotation.z = THREE.MathUtils.degToRad(a); r.position.y = floor - .02; r.material.opacity = .9; scene.add(r); items.push(r); r.userData.static = true; });
-      flies = fireflies(120, .8, 4.5, floor+.05, floor+1.2, 0xbfe9e4, WATER);
-    }
-    if (id==='sher'){
-      [-165,-130,-95,-60,-25,20,55,90,125].forEach((a,i) => place('sher_leaves.webp', 2.0, 3.1, a, floor, 3.4+(i%3)*.5, { mirror:i%2 }));
-      [-150,-75,0,70,140].forEach((a,i) => place('palm_leaves.webp', 2.4, 1.6, a, floor, 2.6+(i%2)*.4, { mirror:i%2 }));
-      tiger = place('sher_tiger.webp', 1.7, 1.13, 180, floor+.25, 2.6); tiger.userData.static = true;
-      bubble = place(BUBBLE, 1.0, .7, 160, .35, 2.4); bubble.visible = false; bubble.userData.static = true;
-      flies = fireflies(70, 1.5, 4.5, -1, 2.0, 0xd8ffb0);
-    }
+    items.forEach(o => scene.remove(o)); items = []; updaters = []; tapFns = [];
+    return id==='palm' ? buildIsland() : id==='sindhu' ? buildRiver() : buildForest();
+  }
+  function drawBg(){
+    const w = bgc.width, h = bgc.height;
+    if (video.videoWidth){ bx.drawImage(video, ...coverRect(video.videoWidth, video.videoHeight, w, h)); }
+    else { bx.fillStyle = '#000'; bx.fillRect(0,0,w,h); }
   }
   function frame(){
     raf = requestAnimationFrame(frame);
-    const t = now(), dt = 1/60;
-    if (hasGyro && ori) setFromOri(); else { camera.quaternion.setFromEuler(new THREE.Euler(drag.pitch, drag.yaw, 0, 'YXZ')); }
-    items.forEach(o => { if (o.isSprite || o.userData.static || o.userData.orbit) return; const p = o.userData.ph; o.rotation.z = Math.sin(t*.8+p)*.015; });
-    energy *= .97;
-    flies.forEach(s => { const u = s.userData; u.off.addScaledVector(u.v, dt*energy); u.off.multiplyScalar(.985);
-      s.position.set(u.b.x + Math.sin(t*u.sp+u.ph)*.15 + u.off.x, u.b.y + Math.cos(t*u.sp*.7+u.ph)*.12 + u.off.y, u.b.z + Math.sin(t*.5+u.ph)*.15 + u.off.z);
-      s.material.opacity = clamp(.35 + .65*Math.max(0, Math.sin(t*2*u.sp+u.ph)) + energy); const z = u.sz*(1+energy*1.2); s.scale.set(z,z,1); });
-    boats.forEach(b => { const o = b.userData.orbit; o.a += dt*(o.sp + energy*40); const a = THREE.MathUtils.degToRad(o.a); b.position.set(Math.sin(a)*o.r, -1.45 + Math.sin(t*2+o.r)*.03, -Math.cos(a)*o.r); b.lookAt(0, b.position.y, 0); });
-    if (tiger){
-      const wp = new THREE.Vector3(); tiger.getWorldPosition(wp); const f = new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
-      const ang = f.angleTo(wp.clone().normalize());
-      if (!tigerSeen && ang < .45){ tigerSeen = true; roar = 1; bub = 1.8; SFX.roar(); $('#wHint').style.opacity = 0; }
-      if (!tigerSeen && t - hintTimer > 4){ $('#wHint').textContent = 'Something is behind you… 👀'; $('#wHint').style.opacity = 1; }
-      const pop = 1 + Math.sin(Math.min(roar,1)*Math.PI)*.12; tiger.scale.set(pop, pop, 1); roar = Math.max(0, roar - dt*1.1);
-      if (bub > 0){ bub -= dt; bubble.visible = true; const k = clamp((1.8-bub)/.25); const s = E.back(k)*(bub<.25?bub/.25:1); bubble.scale.set(Math.max(s,.001), Math.max(s,.001), 1); } else bubble.visible = false;
-    }
+    const t = now(), dt = Math.min(.05, t - lastT || .016); lastT = t;
+    if (hasGyro && ori) setFromOri(); else camera.quaternion.setFromEuler(new THREE.Euler(drag.pitch, drag.yaw, 0, 'YXZ'));
+    drawBg();
+    updaters.forEach(u => u(t, dt));
     renderer.render(scene, camera);
   }
-  function tap(){ energy = 1; flies.forEach(s => { const u = s.userData; u.v.set(Math.random()-.5, Math.random()-.3, Math.random()-.5).normalize().multiplyScalar(1.5); }); if (tiger){ roar = 1; bub = 1.8; } SFX.for(story.id); }
+  function tap(){ tapFns.forEach(f => f()); }
   async function open(st){
     story = st; world.on = true;
-    const ok = await askMotion(); // must run first, inside the tap
+    const ok = await askMotion(); // must be the first thing inside the tap
     loading(true, 'Stepping into the story…');
     await stopAR();
     if (!renderer){
       renderer = new THREE.WebGLRenderer({ canvas: cv, alpha:true, antialias:true, preserveDrawingBuffer:true });
       renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
       scene = new THREE.Scene(); rig = new THREE.Group(); scene.add(rig);
-      camera = new THREE.PerspectiveCamera(62, 1, .05, 50); rig.add(camera);
+      camera = new THREE.PerspectiveCamera(64, 1, .05, 60); rig.add(camera);
       window.addEventListener('deviceorientation', onOri);
       let px = null, py = null;
       cv.addEventListener('pointerdown', e => { px = e.clientX; py = e.clientY; cv.setPointerCapture(e.pointerId); cv._moved = 0; });
@@ -628,15 +775,15 @@ const world = { on:false };
       cv.addEventListener('pointerup', () => { if (cv._moved < 12) tap(); px = null; });
     }
     yaw0 = null; drag = { yaw:0, pitch:0 }; rig.rotation.y = 0;
-    build(st.id);
+    const hint = build(st.id);
     try { stream = await openCam('environment'); } catch(e){ loading(false); world.on = false; fail(e); return; }
     video.srcObject = stream; await video.play().catch(()=>{});
     resize(); $('#world').classList.remove('hidden'); loading(false);
-    $('#wTitle').textContent = st.short; $('#wHint').textContent = hasGyro || ok ? 'Turn around slowly 🔄' : 'Drag to look around 🔄'; $('#wHint').style.opacity = 1; hintTimer = now();
+    $('#wTitle').textContent = st.short; $('#wHint').textContent = (hasGyro || ok) ? hint : 'Drag to look around'; $('#wHint').style.opacity = 1; hintTimer = now();
     setTimeout(() => { if (story && story.id!=='sher') $('#wHint').style.opacity = 0; }, 5000);
-    ambient(st.id); cancelAnimationFrame(raf); frame();
+    ambient(st.id); cancelAnimationFrame(raf); lastT = now(); frame();
   }
-  function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
+  function resize(){ const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio, 2); renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); bgc.width = Math.round(w*d); bgc.height = Math.round(h*d); }
   window.addEventListener('resize', () => { if (world.on) resize(); });
   async function close(toSelfie){
     cancelAnimationFrame(raf); stopStream(stream); stream = null; video.srcObject = null; $('#world').classList.add('hidden'); world.on = false; ambient(null);
@@ -645,8 +792,7 @@ const world = { on:false };
   }
   function shot(){
     const w = cv.width, h = cv.height, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
-    if (video.videoWidth) x.drawImage(video, ...coverRect(video.videoWidth, video.videoHeight, w, h));
-    x.drawImage(cv, 0, 0, w, h); stampPhoto(x, w, h, story); flash($('#wFlash')); showPhoto(c);
+    x.drawImage(bgc, 0, 0, w, h); x.drawImage(cv, 0, 0, w, h); stampPhoto(x, w, h, story); flash($('#wFlash')); showPhoto(c);
   }
   world.open = open;
   $('#wClose').onclick = () => close(false);
@@ -656,7 +802,7 @@ const world = { on:false };
 
 /* =============== Selfie "inside the story" =============== */
 const selfie = { on:false };
-// The person cut-out model must be created early (before the camera pipeline starts), so warm it up at page load.
+// The person cut-out model must be created early, so warm it up at page load.
 const SEG = { seg:null, ready:false, cb:null };
 try {
   SEG.seg = new SelfieSegmentation({ locateFile: f => '' + f });
@@ -667,29 +813,25 @@ try {
 (function(){
   const cv = $('#sc'), video = $('#sv'), x = cv.getContext('2d');
   const person = document.createElement('canvas'), px = person.getContext('2d');
-  let story = null, stream = null, raf = 0, mask = null, segOK = false, busy = false, segStart = 0, energy = 0, roar = 0, bub = 0, boatT = 0, parts = [];
+  let story = null, stream = null, raf = 0, mask = null, segOK = false, busy = false, segStart = 0, energy = 0, shake = 0, boatT = 0, parts = [], waveT = 0;
+  SEG.cb = r => { mask = r.segmentationMask; if (!segOK){ segOK = true; $('#sMode').textContent = story ? story.short : 'Selfie'; } };
   const BG = { palm:'palm_tag.jpg', sindhu:'sindhu_tag.jpg', sher:'sher_tag.jpg' };
-  const TINT = { palm:'rgba(34,56,110,.22)', sindhu:'rgba(255,150,60,.16)', sher:'rgba(40,90,40,.16)' };
-  SEG.cb = r => { mask = r.segmentationMask; segOK = true; };
-  function particles(){ parts = []; const n = story.id==='palm' ? 70 : 40;
-    for (let i=0;i<n;i++) parts.push({ x:Math.random(), y:Math.random(), ph:Math.random()*6.28, sp:.3+Math.random()*.8, sz:6+Math.random()*12, vx:0, vy:0 }); }
-  function drawImg(im, cx, by, w, mirror=false, rot=0){ // centre-x, bottom-y, width in px
+  const TINT = { palm:'rgba(34,56,110,.22)', sindhu:'rgba(255,150,60,.16)', sher:'rgba(30,80,40,.18)' };
+  function particles(){ parts = []; const n = story.id==='palm' ? 70 : story.id==='sindhu' ? 40 : 45;
+    for (let i=0;i<n;i++) parts.push({ x:Math.random(), y:Math.random()*.85, ph:Math.random()*6.28, sp:.3+Math.random()*.8, sz:6+Math.random()*12, vx:0, vy:0 }); }
+  function drawImg(im, cx, by, w, mirror=false, rot=0, alpha=1){
     if (!im.complete || !im.naturalWidth) return; const h = w*im.naturalHeight/im.naturalWidth;
-    x.save(); x.translate(cx, by); if (rot) x.rotate(rot); if (mirror) x.scale(-1,1); x.drawImage(im, -w/2, -h, w, h); x.restore(); }
+    x.save(); x.globalAlpha = alpha; x.translate(cx, by); if (rot) x.rotate(rot); if (mirror) x.scale(-1,1); x.drawImage(im, -w/2, -h, w, h); x.restore(); }
   function frame(){
     raf = requestAnimationFrame(frame);
     const W = cv.width, H = cv.height, t = now(), dt = 1/60;
     if (!video.videoWidth) return;
-    // segmentation (async, never blocks drawing)
     if (SEG.ready && !busy){ busy = true; SEG.seg.send({ image: video }).catch(()=>{}).finally(() => busy = false); }
     const useSeg = segOK && mask;
     const vr = coverRect(video.videoWidth, video.videoHeight, W, H);
-    x.setTransform(1,0,0,1,0,0); x.globalCompositeOperation = 'source-over'; x.filter = 'none';
+    x.setTransform(1,0,0,1,0,0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
     if (useSeg){
-      // story background with a slow drift
       const bg = img(BG[story.id]); if (bg.complete){ const r = coverRect(bg.naturalWidth, bg.naturalHeight, W*1.08, H*1.08); x.drawImage(bg, r[0] - W*.04 + Math.sin(t*.15)*W*.02, r[1] - H*.04, r[2], r[3]); }
-      if (story.id==='palm') drawImg(img('palm_tree.webp'), W*.18, H*.86, W*.62);
-      // person cut-out (mirrored like a selfie), tinted to sit inside the scene
       person.width = W; person.height = H; px.setTransform(-1,0,0,1,W,0);
       px.globalCompositeOperation = 'source-over'; px.drawImage(mask, ...vr);
       px.globalCompositeOperation = 'source-in'; px.drawImage(video, ...vr);
@@ -699,36 +841,35 @@ try {
       x.save(); x.setTransform(-1,0,0,1,W,0); x.drawImage(video, ...vr); x.restore();
       const g = x.createRadialGradient(W/2,H*.45,Math.min(W,H)*.35,W/2,H*.5,Math.max(W,H)*.75); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1, story.id==='palm'?'rgba(13,22,50,.7)':story.id==='sindhu'?'rgba(90,40,10,.55)':'rgba(10,40,20,.6)'); x.fillStyle = g; x.fillRect(0,0,W,H);
     }
-    // foreground story layers
-    energy *= .96; roar = Math.max(0, roar - dt*1.1);
+    energy *= .96; shake = Math.max(0, shake - dt*1.2); waveT += dt*(1 + energy*2);
     if (story.id==='palm'){
-      drawImg(img('palm_leaves.webp'), W*.5, H*1.03, W*1.25);
+      x.save(); x.globalAlpha = .9; x.drawImage(MOONC, W*.62, H*.1, W*.3, W*.3); x.restore();
+      const wv = img('wave.webp');
+      drawImg(wv, W*.45 + Math.sin(waveT*.7)*W*.06, H*.9 + Math.sin(waveT*1.3)*H*.012, W*1.5, true, 0, .95);
+      drawImg(wv, W*.55 - Math.sin(waveT*.6)*W*.07, H*.985 + Math.sin(waveT*1.3+1.6)*H*.015, W*1.7);
     }
     if (story.id==='sindhu'){
-      drawImg(img('sindhu_lotus.webp'), W*.16, H*1.02, W*.55);
-      drawImg(img('sindhu_lotus.webp'), W*.86, H*1.04, W*.42, true);
-      boatT += dt*(.06 + energy*.5); const bx = ((boatT % 1.3) - .15) * W; drawImg(img('sindhu_boat.webp'), bx, H*.93 + Math.sin(t*2.2)*H*.008, W*.34, false, Math.sin(t*2)*.05);
+      drawImg(img('sindhu_lotus.webp'), W*.16, H*.92, W*.5);
+      drawImg(img('sindhu_lotus.webp'), W*.86, H*.94, W*.38, true);
+      boatT += dt*(.05 + energy*.4); const bx = ((boatT % 1.3) - .15) * W; drawImg(img('sindhu_boat.webp'), bx, H*.86 + Math.sin(t*2.2)*H*.008, W*.3, false, Math.sin(t*2)*.05);
+      [[.3,.95],[.6,.9],[.75,.97]].forEach(([dx,dy],i) => { const by = H*dy + Math.sin(t*1.5+i)*H*.006; drawImg(img('diya.webp'), W*dx, by, W*.13);
+        const fs = W*.05*(1 + Math.sin(t*12+i)*.08 + energy); x.save(); x.globalCompositeOperation = 'lighter'; x.drawImage(FLAMEC, W*dx + W*.012 - fs, by - W*.075 - fs*1.2, fs*2, fs*2.4); x.restore(); });
     }
     if (story.id==='sher'){
-      const shake = Math.sin(t*30)*W*.006*roar;
-      drawImg(img('sher_leaves.webp'), W*.86 + shake, H*1.04, W*.62);
-      drawImg(img('sher_leaves.webp'), W*.14 - shake, H*1.04, W*.62, true);
-      const pop = 1 + Math.sin(Math.min(roar,1)*Math.PI)*.1;
-      drawImg(img('sher_tiger.webp'), W*.72, H*.865, W*.56*pop);
-      if (bub > 0){ bub -= dt; const k = clamp((1.6-bub)/.25), s = E.back(k)*(bub<.25?bub/.25:1); const bw = W*.42*s; if (bw>1){ x.save(); x.translate(W*.6, H*.46); x.rotate(Math.sin(t*10)*.05); x.drawImage(BUBBLEC, -bw/2, -bw*.35, bw, bw*.7); x.restore(); } }
+      const sh = Math.sin(t*30)*W*.008*shake;
+      drawImg(img('fern.webp'), W*.18 - sh, H*1.02, W*.95, true);
+      drawImg(img('fern.webp'), W*.84 + sh, H*1.03, W*.95);
     }
-    // particles: fireflies / water sparkles / jungle motes
-    const col = story.id==='palm' ? GLOWC : story.id==='sindhu' ? WATERC : SPARKC;
+    const col = story.id==='palm' ? GLOWC : story.id==='sindhu' ? WATERC : MOTEC;
     x.globalCompositeOperation = 'lighter';
-    parts.forEach(p => { p.vx *= .96; p.vy *= .96; p.x += p.vx*dt; p.y += p.vy*dt; if (p.x<-.05) p.x=1.05; if (p.x>1.05) p.x=-.05; if (p.y<-.05) p.y=1.05; if (p.y>1.05) p.y=-.05;
-      const px_ = (p.x + Math.sin(t*p.sp+p.ph)*.02)*W, py_ = (p.y + Math.cos(t*p.sp*.8+p.ph)*.02 - (story.id==='sindhu'?0:t*.004*p.sp)%1)*H;
+    parts.forEach(p => { p.vx *= .96; p.vy *= .96; p.x += p.vx*dt; p.y += p.vy*dt; if (p.x<-.05) p.x=1.05; if (p.x>1.05) p.x=-.05; if (p.y<-.05) p.y=.9; if (p.y>.95) p.y=0;
+      const px_ = (p.x + Math.sin(t*p.sp+p.ph)*.02)*W, py_ = (p.y + Math.cos(t*p.sp*.8+p.ph)*.02)*H;
       const a = clamp(.3 + .7*Math.max(0,Math.sin(t*2*p.sp+p.ph)) + energy); const s = p.sz*(W/400)*(1+energy);
-      x.globalAlpha = a; x.drawImage(col, px_-s, ((py_%H)+H)%H - s, s*2, s*2); });
+      x.globalAlpha = a; x.drawImage(col, px_-s, py_-s, s*2, s*2); });
     x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
-    // hint when the cut-out is not ready
-    if (!segOK && now() - segStart > 8 && !selfie.warned){ selfie.warned = true; $('#sMode').textContent = 'Frame mode'; }
+    if (!segOK && now() - segStart > 10 && !selfie.warned){ selfie.warned = true; $('#sMode').textContent = 'Frame mode'; }
   }
-  function tap(){ energy = 1; parts.forEach(p => { const a = Math.random()*Math.PI*2; p.vx = Math.cos(a)*.6; p.vy = Math.sin(a)*.6; }); if (story.id==='sher'){ roar = 1; bub = 1.6; } SFX.for(story.id); }
+  function tap(){ energy = 1; parts.forEach(p => { const a = Math.random()*Math.PI*2; p.vx = Math.cos(a)*.6; p.vy = Math.sin(a)*.6; }); if (story.id==='sher') shake = 1; SFX.for(story.id); }
   function resize(){ const d = Math.min(devicePixelRatio, 2); cv.width = Math.round(innerWidth*d); cv.height = Math.round(innerHeight*d); }
   async function open(st){
     story = st; selfie.on = true; selfie.warned = false; segOK = false; mask = null;
@@ -736,11 +877,10 @@ try {
     await stopAR();
     try { stream = await openCam('user'); } catch(e){ loading(false); selfie.on = false; fail(e); return; }
     video.srcObject = stream; await video.play().catch(()=>{});
-    resize(); particles(); [BG[st.id], 'palm_tree.webp','palm_leaves.webp','sindhu_lotus.webp','sindhu_boat.webp','sher_leaves.webp','sher_tiger.webp'].forEach(img);
+    resize(); particles(); [BG[st.id], 'wave.webp','sindhu_lotus.webp','sindhu_boat.webp','diya.webp','fern.webp'].forEach(img);
     $('#selfie').classList.remove('hidden'); loading(false);
-    $('#sMode').textContent = st.short; $('#sHintTxt').style.opacity = 1; setTimeout(() => $('#sHintTxt').style.opacity = 0, 4500);
-    segStart = now();
-    ambient(st.id); cancelAnimationFrame(raf); frame();
+    $('#sMode').textContent = SEG.ready ? st.short : 'Preparing…'; $('#sHintTxt').style.opacity = 1; setTimeout(() => $('#sHintTxt').style.opacity = 0, 4500);
+    segStart = now(); ambient(st.id); cancelAnimationFrame(raf); frame();
   }
   async function close(to360){
     cancelAnimationFrame(raf); stopStream(stream); stream = null; video.srcObject = null; $('#selfie').classList.add('hidden'); selfie.on = false; ambient(null);
@@ -759,9 +899,9 @@ try {
 $('#go360').onclick = () => { const st = (active && active.st) || lastStory; if (st) world.open(st); };
 $('#goSelfie').onclick = () => { const st = (active && active.st) || lastStory; if (st) selfie.open(st); };
 
-// deep links for testing / demo: ?passport, ?mode=360&story=sher, ?mode=selfie&story=palm
+// deep links for testing and demos: ?hunt, ?mode=360&story=sher, ?mode=selfie&story=palm
 const qs = new URLSearchParams(location.search);
-if (qs.has('passport')) $('#passBtn').click();
+if (qs.has('hunt')) openHunt();
 if (qs.get('mode')) {
   const st = byId(qs.get('story')) || STORIES[0];
   $('#startBtn').textContent = qs.get('mode')==='360' ? 'Step into the story' : 'Open selfie mode';
