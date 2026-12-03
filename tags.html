@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nicobar Tide · Story tags</title>
+<link rel="icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--shell:#F7F2EA;--sand:#E9DCC6;--indigo:#22385A;--terra:#C0643F;--serif:'Cormorant Garamond',Georgia,serif;--sans:'DM Sans',system-ui,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--sans);background:var(--shell);color:#2B2A28}
+  header{max-width:1180px;margin:0 auto;padding:28px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+  h1{font-family:var(--serif);font-size:42px;margin:0;color:var(--indigo)}
+  header p{margin:6px 0 0;color:#6b665e}
+  .btn{background:var(--terra);color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none}
+  .btn.alt{background:transparent;color:var(--indigo);border:1.5px solid var(--indigo)}
+  .grid{max-width:1180px;margin:0 auto;padding:0 28px 60px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+  .tag{background:var(--sand);border-radius:6px;padding:0;box-shadow:0 16px 40px rgba(34,56,90,.15);overflow:hidden;display:flex;flex-direction:column}
+  .tag img.art{display:block;width:100%;aspect-ratio:2/3;object-fit:cover}
+  .band{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--sand)}
+  .band .qr img{display:block;width:74px;height:74px;background:#fff;padding:4px;border-radius:4px}
+  .band b{display:block;font-family:var(--serif);font-size:21px;color:var(--indigo);line-height:1.05}
+  .band small{display:block;font-size:11.5px;color:#6b665e;margin-top:3px}
+  .band .brand{font-size:10px;letter-spacing:.22em;font-weight:700;color:var(--terra)}
+  .hint{max-width:1180px;margin:0 auto;padding:0 28px 30px;color:#6b665e;font-size:14px}
+  @media (max-width:860px){.grid{grid-template-columns:1fr;max-width:420px}}
+  @media print{
+    @page{size:A4;margin:10mm}
+    header,.hint{display:none}
+    body{background:#fff}
+    .grid{display:block;padding:0;max-width:none}
+    .tag{display:inline-flex;width:85mm;margin:0 4mm 6mm 0;vertical-align:top;box-shadow:none;border:0.3mm solid #d8ccb6;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .tag img.art{width:85mm;height:127.5mm}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Story tags</h1><p>Print these, or show one on a laptop screen and scan it with your phone.</p></div>
+  <div style="display:flex;gap:10px"><a class="btn alt" href="index.html">Home</a><button class="btn" onclick="print()">Print the tags</button></div>
+</header>
+<p class="hint">Tip: print on matte paper at 100% scale (A4, colour). The picture is what the camera recognises, so keep it flat, well lit and uncropped.</p>
+<div class="grid" id="grid"></div>
+<script src="qrcode.js"></script>
+<script>
+  const TAGS = [
+    { id:'palm', name:'Quilted Palm Cushion Cover', line:'Home textiles' },
+    { id:'sindhu', name:'Sindhu Ambi Plate', line:'Rivers of India' },
+    { id:'sher', name:'Sher Planter', line:'Stoneware' },
+  ];
+  const url = new URL('ar.html', location.href).href;
+  const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+  const qrImg = qr.createImgTag(4, 0);
+  document.getElementById('grid').innerHTML = TAGS.map(t => `
+    <div class="tag">
+      <img class="art" src="${t.id}_tag.jpg" alt="${t.name} story tag">
+      <div class="band"><div class="qr">${qrImg}</div>
+        <div><span class="brand">NICOBAR TIDE · ${t.line.toUpperCase()}</span><b>${t.name}</b><small>Scan the code, then point your camera at the picture.</small></div></div>
+    </div>`).join('');
+</script>
+</body>
+</html>

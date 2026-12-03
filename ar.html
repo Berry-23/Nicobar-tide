@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Nicobar Tide · Scan a tag</title>
+<meta name="theme-color" content="#22385A">
+<link rel="icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--shell:#F7F2EA;--sand:#E9DCC6;--indigo:#22385A;--teal:#3E7C7B;--terra:#C0643F;--leaf:#5E7F4F;--gold:#D9A441;--ink:#2B2A28;
+    --serif:'Cormorant Garamond',Georgia,serif;--sans:'DM Sans',system-ui,-apple-system,sans-serif}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0d1622;font-family:var(--sans);color:var(--ink)}
+  #ar{position:fixed;inset:0;z-index:0}
+  button{font-family:var(--sans);cursor:pointer}
+  .hidden{display:none!important}
+
+  #intro{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:flex-end;padding:28px 24px calc(28px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,rgba(13,22,34,.15) 0%,rgba(13,22,34,.55) 45%,#0d1622 78%),url(palm_tag.jpg) center 20%/cover;color:var(--shell)}
+  #intro .eyebrow{letter-spacing:.28em;font-size:12px;font-weight:700;color:var(--gold)}
+  #intro h1{font-family:var(--serif);font-weight:600;font-size:44px;line-height:1.02;margin:10px 0 12px}
+  #intro p{font-size:16px;line-height:1.5;margin:0 0 18px;color:#e9e2d4;max-width:30em}
+  .steps{display:flex;gap:10px;margin:0 0 22px}
+  .steps div{flex:1;background:rgba(247,242,234,.1);border:1px solid rgba(247,242,234,.2);border-radius:14px;padding:10px;font-size:13px;line-height:1.3}
+  .steps b{display:block;font-family:var(--serif);font-size:22px;color:var(--gold)}
+  .btn{display:block;width:100%;border:0;border-radius:999px;padding:17px 20px;font-size:17px;font-weight:700;background:var(--terra);color:#fff;box-shadow:0 10px 30px rgba(192,100,63,.45);text-align:center;text-decoration:none}
+  .btn.ghost{background:transparent;color:var(--shell);box-shadow:none;border:1px solid rgba(247,242,234,.35);margin-top:10px;font-weight:500}
+  .fine{font-size:12px;color:#b9b2a5;text-align:center;margin-top:12px}
+
+  #loader{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0d1622;color:var(--shell);font-family:var(--serif);font-size:22px;text-align:center;padding:30px}
+  .ring{width:54px;height:54px;border-radius:50%;border:3px solid rgba(217,164,65,.25);border-top-color:var(--gold);animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .hud{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;pointer-events:none}
+  .hud > *{pointer-events:auto}
+  .pill{display:flex;align-items:center;gap:8px;background:rgba(247,242,234,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:0;border-radius:999px;padding:9px 14px;color:var(--indigo);font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+  .brand{font-family:var(--serif);font-size:20px;font-weight:700;letter-spacing:.02em}
+  .dots{display:flex;gap:4px}.dots i{width:9px;height:9px;border-radius:50%;background:#cfc4b0;display:block}.dots i.on{background:var(--terra)}
+
+  #scan{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+  .frame{width:58vw;max-width:300px;aspect-ratio:2/3;position:relative;animation:breathe 2.2s ease-in-out infinite}
+  .frame i{position:absolute;width:34px;height:34px;border:3px solid var(--shell);opacity:.95}
+  .frame i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0;border-radius:14px 0 0 0}
+  .frame i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;border-radius:0 14px 0 0}
+  .frame i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0;border-radius:0 0 0 14px}
+  .frame i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0;border-radius:0 0 14px 0}
+  @keyframes breathe{50%{transform:scale(1.04)}}
+  #scan p{margin-top:22px;background:rgba(13,22,34,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--shell);padding:10px 18px;border-radius:999px;font-size:15px}
+
+  #sheet{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:12;background:rgba(247,242,234,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-radius:22px;padding:15px 16px 14px;box-shadow:0 12px 40px rgba(0,0,0,.28);transform:translateY(140%);transition:transform .55s cubic-bezier(.2,.9,.2,1.1)}
+  #sheet.show{transform:none}
+  #sheet .eyebrow{font-size:11px;letter-spacing:.2em;font-weight:700;color:var(--terra);text-transform:uppercase}
+  #sheet h2{font-family:var(--serif);font-size:26px;line-height:1.05;margin:3px 0 5px;color:var(--indigo)}
+  #sheet p{margin:0;font-size:14px;line-height:1.42;color:#3d3a35}
+  .row{display:flex;gap:8px;align-items:center;margin-top:11px}
+  .chip{flex:1;display:flex;align-items:center;gap:8px;background:rgba(34,56,90,.08);color:var(--indigo);border-radius:999px;padding:10px 14px;font-size:14px;font-weight:500}
+  .round{width:42px;height:42px;flex:none;border-radius:50%;border:1px solid #d8ccb6;background:#fff;color:var(--indigo);font-size:18px;display:grid;place-items:center;text-decoration:none}
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px;max-height:0;overflow:hidden;transition:max-height .5s ease}
+  .modes.show{max-height:80px}
+  .mode{border:0;border-radius:16px;padding:12px 10px;font-size:14.5px;font-weight:700;color:#fff;background:var(--indigo);display:flex;align-items:center;justify-content:center;gap:7px}
+  .mode.t{background:var(--terra)}
+
+  #toast{position:fixed;top:calc(70px + env(safe-area-inset-top));left:50%;z-index:44;transform:translate(-50%,-30px) scale(.9);opacity:0;transition:.45s cubic-bezier(.2,.9,.2,1.2);pointer-events:none;
+    display:flex;align-items:center;gap:12px;background:var(--indigo);color:var(--shell);padding:10px 18px 10px 10px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.3);white-space:nowrap}
+  #toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+  #toast img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+  #toast b{display:block;font-family:var(--serif);font-size:19px}#toast small{font-size:12px;color:#cdd5e0}
+
+  .panel{position:fixed;inset:0;z-index:46;background:rgba(13,22,34,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}
+  .card{width:100%;max-width:520px;background:var(--shell);border-radius:26px 26px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom));max-height:94vh;overflow:auto;animation:up .45s cubic-bezier(.2,.9,.2,1)}
+  @keyframes up{from{transform:translateY(100%)}}
+  .card h3{font-family:var(--serif);font-size:30px;margin:0 0 4px;color:var(--indigo)}
+  .card .sub{margin:0 0 18px;color:#6b665e;font-size:14px}
+  .stamps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+  .stamp{text-align:center;font-size:12.5px;color:#6b665e}
+  .stamp .disc{aspect-ratio:1;border-radius:50%;background:center/cover;filter:grayscale(1) opacity(.35);border:3px dashed #bcb19c;position:relative;margin-bottom:6px}
+  .stamp.on .disc{filter:none;border:3px solid var(--terra);box-shadow:0 0 0 4px var(--shell),0 0 0 6px var(--gold)}
+  .stamp.on .disc::after{content:"✓";position:absolute;right:-4px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:var(--terra);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700}
+  .stamp b{display:block;color:var(--indigo);font-size:13.5px}
+  .secretslot{border-radius:18px;overflow:hidden;position:relative;aspect-ratio:3/1.4;background:url(secret_island.jpg) center/cover;display:grid;place-items:center;color:#fff;border:0;width:100%;padding:0}
+  .secretslot.locked::before{content:"";position:absolute;inset:0;backdrop-filter:blur(9px) grayscale(.6);-webkit-backdrop-filter:blur(9px) grayscale(.6);background:rgba(13,22,34,.35)}
+  .secretslot span{position:relative;font-family:var(--serif);font-size:21px;font-weight:700;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+  .linkbtn{background:none;border:0;color:#8a8378;text-decoration:underline;font-size:12.5px;margin-top:14px;padding:0}
+  #secret .card{padding:0;overflow:hidden}
+  #secret img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+  #secret .in{padding:18px 22px calc(22px + env(safe-area-inset-bottom))}
+  .eyeb{font-size:11px;letter-spacing:.2em;font-weight:700;color:var(--terra)}
+  #secret p{font-size:15px;line-height:1.55;color:#3d3a35}
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:47;overflow:hidden}
+  .confetti i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:fall 2.8s linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+  #err{position:fixed;inset:0;z-index:50;background:#0d1622;color:var(--shell);display:flex;flex-direction:column;justify-content:center;padding:30px;gap:12px}
+  #err h3{font-family:var(--serif);font-size:30px;margin:0}
+
+  /* full-screen modes (360 + selfie) */
+  .stage{position:fixed;inset:0;z-index:35;background:#000;overflow:hidden;touch-action:none}
+  .stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .stage canvas{position:absolute;inset:0;width:100%;height:100%}
+  .stage .top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 14px;z-index:3}
+  .stage .bottom{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-around;padding:0 20px calc(24px + env(safe-area-inset-bottom));z-index:3}
+  .shutter{width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.25);box-shadow:0 6px 24px rgba(0,0,0,.35);padding:0}
+  .shutter:active{transform:scale(.92)}
+  .side{width:54px;height:54px;border-radius:50%;border:0;background:rgba(247,242,234,.92);font-size:22px;display:grid;place-items:center;color:var(--indigo)}
+  .hint{position:absolute;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translateX(-50%);z-index:3;background:rgba(13,22,34,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--shell);padding:10px 18px;border-radius:999px;font-size:14.5px;white-space:nowrap;transition:opacity .5s}
+  .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
+  .flash.go{animation:flash .5s ease}
+  @keyframes flash{0%{opacity:.9}100%{opacity:0}}
+  #photo .card{padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
+  #photo img{display:block;width:100%;max-height:62vh;object-fit:contain;border-radius:16px;background:#111}
+  #photo .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  #photo .two .btn{padding:14px;font-size:16px}
+  #photo .btn.sec{background:var(--indigo);box-shadow:none}
+</style>
+<script type="importmap">{"imports":{"three":"./three.module.js","three/addons/renderers/CSS3DRenderer.js":"./CSS3DRenderer.js","mindar-image-three":"./mindar-image-three.prod.js"}}</script>
+</head>
+<body>
+<div id="ar"></div>
+
+<section id="intro">
+  <div class="eyebrow">NICOBAR TIDE</div>
+  <h1>Every piece<br>has a story.</h1>
+  <p>Point your camera at a Nicobar Tide tag and watch its story rise out of the paper.</p>
+  <div class="steps">
+    <div><b>1</b>Find a story tag</div>
+    <div><b>2</b>Hold it in view</div>
+    <div><b>3</b>Step inside it</div>
+  </div>
+  <button class="btn" id="startBtn">Allow camera &amp; start</button>
+  <a class="btn ghost" href="tags.html">No tag? Open the tags</a>
+  <div class="fine">No app needed · works best in good light</div>
+</section>
+
+<div id="loader" class="hidden"><div class="ring"></div><span id="loadText">Waking up the stories…</span></div>
+
+<header class="hud hidden" id="hud">
+  <a class="pill brand" href="index.html">Nicobar Tide</a>
+  <button class="pill" id="passBtn" aria-label="Open passport">Passport <span class="dots" id="dots"><i></i><i></i><i></i></span></button>
+</header>
+
+<div id="scan" class="hidden"><div class="frame"><i></i><i></i><i></i><i></i></div><p>Point at a Nicobar Tide tag</p></div>
+
+<div id="sheet" aria-live="polite">
+  <div class="eyebrow" id="sEyebrow"></div>
+  <h2 id="sTitle"></h2>
+  <p id="sText"></p>
+  <div class="row">
+    <div class="chip" id="sHint"></div>
+    <button class="round" id="soundBtn" aria-label="Sound">🔇</button>
+    <a class="round" href="https://www.nicobar.com" target="_blank" rel="noopener" aria-label="Shop on nicobar.com">🛍</a>
+  </div>
+  <div class="modes" id="modes">
+    <button class="mode" id="go360">🌿 Step into the story</button>
+    <button class="mode t" id="goSelfie">🤳 Selfie inside it</button>
+  </div>
+</div>
+
+<!-- 360 mode -->
+<section id="world" class="stage hidden">
+  <video id="wv" playsinline muted autoplay></video>
+  <canvas id="wc"></canvas>
+  <div class="top"><button class="pill" id="wClose">✕ Back to tag</button><span class="pill brand" id="wTitle"></span></div>
+  <div class="hint" id="wHint">Turn around slowly 🔄</div>
+  <div class="bottom"><button class="side" id="wSelfie" aria-label="Selfie mode">🤳</button><button class="shutter" id="wShot" aria-label="Take photo"></button><button class="side" id="wSound" aria-label="Sound">🔇</button></div>
+  <div class="flash" id="wFlash"></div>
+</section>
+
+<!-- selfie mode -->
+<section id="selfie" class="stage hidden">
+  <video id="sv" playsinline muted autoplay style="opacity:0"></video>
+  <canvas id="sc"></canvas>
+  <div class="top"><button class="pill" id="sClose">✕ Back to tag</button><span class="pill brand" id="sMode">Selfie</span></div>
+  <div class="hint" id="sHintTxt">Step back so your shoulders fit ✨</div>
+  <div class="bottom"><button class="side" id="s360" aria-label="Look around mode">🌿</button><button class="shutter" id="sShot" aria-label="Take photo"></button><button class="side" id="sSound" aria-label="Sound">🔇</button></div>
+  <div class="flash" id="sFlash"></div>
+</section>
+
+<section id="photo" class="panel hidden">
+  <div class="card">
+    <img id="photoImg" alt="Your Nicobar Tide photo">
+    <div class="two"><button class="btn" id="photoSave">Save / Share</button><button class="btn sec" id="photoClose">Take another</button></div>
+  </div>
+</section>
+
+<div id="toast"><img id="tImg" alt=""><div><b id="tTitle">Stamp collected</b><small id="tSub"></small></div></div>
+
+<section id="passport" class="panel hidden">
+  <div class="card">
+    <h3>Nicobar Passport</h3>
+    <p class="sub">Scan all three story tags to unlock a secret story.</p>
+    <div class="stamps" id="stamps"></div>
+    <button class="secretslot locked" id="secretSlot"><span id="secretLabel">🔒 Secret story</span></button>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <button class="linkbtn" id="resetBtn">Reset passport</button>
+      <button class="pill" id="closePass" style="margin-top:14px">Close</button>
+    </div>
+  </div>
+</section>
+
+<section id="secret" class="panel hidden">
+  <div class="card">
+    <img src="secret_island.jpg" alt="The Nicobar Islands at sunset">
+    <div class="in">
+      <div class="eyeb">SECRET STORY UNLOCKED</div>
+      <h3>Where the tide begins</h3>
+      <p>Far out in the Indian Ocean lie the Nicobar Islands: green hills, coconut palms and a sea that turns gold at dusk. A brand named itself after them, and every piece it makes carries a little of that slow island evening. You found all three stories. Welcome to the islands.</p>
+      <button class="btn" id="closeSecret">Back to scanning</button>
+    </div>
+  </div>
+</section>
+
+<div id="err" class="hidden"><h3>Camera needed</h3><p id="errText"></p><button class="btn" onclick="location.reload()">Try again</button></div>
+
+<script src="selfie_segmentation.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { MindARThree } from 'mindar-image-three';
+
+/* =============== content =============== */
+const STORIES = [
+  { id:'palm', name:'Quilted Palm Cushion Cover', short:'Island Night', eyebrow:'Home textiles · Story 1 of 3', thumb:'palm_tag.jpg',
+    text:'Island evenings, sewn in thread. An embroidered palm that glows like the fireflies of a Nicobar night.', hint:'✨ Tap to wake the fireflies' },
+  { id:'sindhu', name:'Sindhu Ambi Plate', short:'River at Sunset', eyebrow:'Rivers of India · Story 2 of 3', thumb:'sindhu_tag.jpg',
+    text:'The Sindhu has carried people, cities and rituals for thousands of years. Its ambi motif flows across this plate like water.', hint:'⛵ Tap to set the boat sailing' },
+  { id:'sher', name:'Sher Planter', short:'Into the Jungle', eyebrow:'Stoneware · Story 3 of 3', thumb:'sher_tag.jpg',
+    text:'“Sher” means tiger. A stoneware planter for the wild green corner of your home. Look closely, something is watching.', hint:'🐯 Tap the tiger' },
+];
+const byId = id => STORIES.find(s => s.id===id);
+
+/* =============== helpers =============== */
+const $ = s => document.querySelector(s);
+const clamp = (v,a=0,b=1) => Math.max(a,Math.min(b,v));
+const lerp = (a,b,k) => a+(b-a)*k;
+const E = { out:k=>1-Math.pow(1-k,3), back:k=>{const c1=1.4,c3=c1+1;return 1+c3*Math.pow(k-1,3)+c1*Math.pow(k-1,2);}, inout:k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2, lin:k=>k };
+const SLOW = Math.max(1, +(new URLSearchParams(location.search).get('slow')||1));
+const now = () => performance.now()/1000/SLOW;
+const loader = new THREE.TextureLoader();
+const TEX = {};
+const tex = url => { if (TEX[url]) return TEX[url]; const t = loader.load(url); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return (TEX[url] = t); };
+const IMG = {};
+const img = url => { if (IMG[url]) return IMG[url]; const i = new Image(); i.src = url; return (IMG[url] = i); };
+function plane(map, w, h, pivot='center', opts={}) {
+  const g = new THREE.PlaneGeometry(w, h);
+  if (pivot==='bottom') g.translate(0, h/2, 0);
+  if (pivot==='top') g.translate(0, -h/2, 0);
+  const m = new THREE.MeshBasicMaterial(Object.assign({ map: typeof map==='string'?tex(map):map, transparent:true, depthWrite:false, side:THREE.DoubleSide }, opts));
+  return new THREE.Mesh(g, m);
+}
+function canvasTex(c){ const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+function glowCanvas(inner='rgba(255,246,210,1)', mid='rgba(255,200,90,.55)') {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const x = c.getContext('2d'); const g = x.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0, inner); g.addColorStop(.25, mid); g.addColorStop(1, 'rgba(255,180,60,0)');
+  x.fillStyle = g; x.fillRect(0,0,64,64); return c;
+}
+const GLOWC = glowCanvas(), SPARKC = glowCanvas('rgba(255,255,255,1)','rgba(255,236,190,.6)'), WATERC = glowCanvas('rgba(230,255,250,1)','rgba(140,220,210,.5)');
+const GLOW = canvasTex(GLOWC), SPARK = canvasTex(SPARKC), WATER = canvasTex(WATERC);
+function shadowTex(){ const c=document.createElement('canvas'); c.width=128; c.height=64; const x=c.getContext('2d'); const g=x.createRadialGradient(64,32,0,64,32,64); g.addColorStop(0,'rgba(0,0,0,.55)'); g.addColorStop(1,'rgba(0,0,0,0)'); x.setTransform(1,0,0,.5,0,16); x.fillStyle=g; x.fillRect(0,0,128,128); return canvasTex(c); }
+const SHADOW = shadowTex();
+function shimmerTex(){ const c=document.createElement('canvas'); c.width=256; c.height=16; const x=c.getContext('2d'); const g=x.createLinearGradient(0,0,256,0);
+  g.addColorStop(0,'rgba(255,230,160,0)'); g.addColorStop(.42,'rgba(255,230,160,0)'); g.addColorStop(.5,'rgba(255,246,215,.95)'); g.addColorStop(.58,'rgba(255,230,160,0)'); g.addColorStop(1,'rgba(255,230,160,0)');
+  x.fillStyle=g; x.fillRect(0,0,256,16); const t=canvasTex(c); return t; }
+function bubbleCanvas(text) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 360;
+  const x = c.getContext('2d'); x.translate(256,180); x.beginPath(); const n = 18;
+  for (let i=0;i<n*2;i++){ const a=i/(n*2)*Math.PI*2, r=(i%2?150:205)*(1+(i%4===1?.08:0)); x.lineTo(Math.cos(a)*r*1.18, Math.sin(a)*r*.78); }
+  x.closePath(); x.fillStyle='#fff8e8'; x.fill(); x.lineWidth=12; x.strokeStyle='#22385A'; x.stroke();
+  x.font='900 112px "DM Sans", Arial Black, sans-serif'; x.textAlign='center'; x.textBaseline='middle';
+  x.lineWidth=14; x.strokeStyle='#22385A'; x.strokeText(text,0,6); x.fillStyle='#C0643F'; x.fillText(text,0,6); return c;
+}
+const BUBBLEC = bubbleCanvas('RAWR!');
+const BUBBLE = canvasTex(BUBBLEC);
+
+/* =============== sound (synthesised) =============== */
+let actx = null, master = null, soundOn = false;
+function audioInit(){ if (actx) return; actx = new (window.AudioContext||window.webkitAudioContext)(); master = actx.createGain(); master.gain.value = 0; master.connect(actx.destination); }
+function setSound(on){ soundOn = on; audioInit(); actx.resume(); master.gain.setTargetAtTime(on?0.9:0, actx.currentTime, .05); ['#soundBtn','#wSound','#sSound'].forEach(s => $(s).textContent = on?'🔊':'🔇'); }
+let NB = null;
+function noiseBuf(){ const b = actx.createBuffer(1, actx.sampleRate*2, actx.sampleRate); const d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; return b; }
+function tone(f, t0, dur, type='sine', vol=.2){ const o=actx.createOscillator(), g=actx.createGain(); o.type=type; o.frequency.value=f; g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(vol,t0+.01); g.gain.exponentialRampToValueAtTime(.0001,t0+dur); o.connect(g).connect(master); o.start(t0); o.stop(t0+dur+.05); return o; }
+function noise(t0, dur, freq, q=1, vol=.3, type='bandpass'){ NB = NB||noiseBuf(); const s=actx.createBufferSource(); s.buffer=NB; const f=actx.createBiquadFilter(); f.type=type; f.frequency.value=freq; f.Q.value=q; const g=actx.createGain(); g.gain.setValueAtTime(vol,t0); g.gain.exponentialRampToValueAtTime(.0001,t0+dur); s.connect(f).connect(g).connect(master); s.start(t0); s.stop(t0+dur+.05); }
+const SFX = {
+  shimmer(){ if(!actx) return; const t=actx.currentTime; [784,988,1175,1568].forEach((f,i)=>tone(f,t+i*.06,1.1,'sine',.09)); },
+  chime(){ if(!actx) return; const t=actx.currentTime, sc=[523,587,659,784,880,1047,1175]; for(let i=0;i<5;i++) tone(sc[(Math.random()*sc.length)|0], t+i*.07, 1.2, 'sine', .12); },
+  splash(){ if(!actx) return; const t=actx.currentTime; noise(t,.6,700,.8,.45); noise(t+.15,.9,350,.7,.25,'lowpass'); },
+  shutter(){ if(!actx) return; const t=actx.currentTime; noise(t,.05,3000,1,.4,'highpass'); noise(t+.07,.06,2000,1,.3,'highpass'); },
+  roar(){ if(!actx) return; const t=actx.currentTime; const lp=actx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.setValueAtTime(300,t); lp.frequency.linearRampToValueAtTime(900,t+.35); lp.frequency.linearRampToValueAtTime(250,t+1.3);
+    const g=actx.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.55,t+.12); g.gain.exponentialRampToValueAtTime(.001,t+1.4);
+    const trem=actx.createGain(); const lfo=actx.createOscillator(), lg=actx.createGain(); lfo.frequency.value=22; lg.gain.value=.4; lfo.connect(lg).connect(trem.gain); trem.gain.value=.6;
+    [62,93,124].forEach(f=>{ const o=actx.createOscillator(); o.type='sawtooth'; o.frequency.setValueAtTime(f,t); o.frequency.linearRampToValueAtTime(f*1.25,t+.3); o.frequency.linearRampToValueAtTime(f*.8,t+1.3); o.connect(trem); o.start(t); o.stop(t+1.5); });
+    trem.connect(lp).connect(g).connect(master); lfo.start(t); lfo.stop(t+1.5); noise(t,1.2,500,.6,.25); },
+};
+SFX.for = id => id==='palm' ? SFX.chime() : id==='sindhu' ? SFX.splash() : SFX.roar();
+let ambTimer = null;
+function ambient(id){
+  clearInterval(ambTimer); ambTimer = null; if (!id) return;
+  const run = () => { if (!actx || !soundOn) return; const t = actx.currentTime;
+    if (id==='palm'){ for(let i=0;i<3;i++) tone(4300+Math.random()*300, t+i*.06, .05, 'sine', .04); if (Math.random()<.3) tone([659,784,988][(Math.random()*3)|0], t+.3, 1.5, 'sine', .04); }
+    if (id==='sindhu'){ noise(t, 1.6, 500+Math.random()*300, .5, .07, 'lowpass'); }
+    if (id==='sher'){ if (Math.random()<.6){ const o=tone(2200,t,.25,'sine',.05); o.frequency.exponentialRampToValueAtTime(3400,t+.2); } }
+  };
+  run(); ambTimer = setInterval(run, 900);
+}
+['#soundBtn','#wSound','#sSound'].forEach(s => $(s).onclick = e => { e.stopPropagation(); setSound(!soundOn); });
+
+/* =============== passport =============== */
+const KEY = 'nicobarTide.stamps';
+const getStamps = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ return []; } };
+const setStamps = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(e){} };
+let secretShown = false;
+function renderPassport(){
+  const s = getStamps();
+  $('#dots').innerHTML = STORIES.map(st => `<i class="${s.includes(st.id)?'on':''}"></i>`).join('');
+  $('#stamps').innerHTML = STORIES.map(st => `<div class="stamp ${s.includes(st.id)?'on':''}"><div class="disc" style="background-image:url(${st.thumb})"></div><b>${st.name.split(' ').slice(0,2).join(' ')}</b>${s.includes(st.id)?'Collected':'Not yet'}</div>`).join('');
+  const all = STORIES.every(st => s.includes(st.id));
+  $('#secretSlot').classList.toggle('locked', !all);
+  $('#secretLabel').textContent = all ? '✦ Open the secret story' : `🔒 Secret story · ${s.length}/3`;
+}
+function toast(imgSrc, title, sub){ $('#tImg').src = imgSrc; $('#tTitle').textContent = title; $('#tSub').textContent = sub; const t = $('#toast'); t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2800); }
+function collect(id){
+  const s = getStamps(); if (s.includes(id)) return;
+  s.push(id); setStamps(s); renderPassport();
+  toast(byId(id).thumb, 'Stamp collected', s.length<3 ? `${s.length} of 3 · ${3-s.length} to unlock the secret` : '3 of 3 · secret story unlocked!');
+  if (soundOn) SFX.chime();
+  if (s.length===3 && !secretShown) setTimeout(() => { if (!world.on && !selfie.on) openSecret(); }, 3200);
+}
+function confetti(){
+  const box = document.createElement('div'); box.className='confetti'; const cols = ['#C0643F','#D9A441','#3E7C7B','#5E7F4F','#E9DCC6','#22385A'];
+  for (let i=0;i<70;i++){ const p=document.createElement('i'); p.style.left=Math.random()*100+'vw'; p.style.background=cols[i%cols.length]; p.style.animationDelay=Math.random()*.8+'s'; p.style.animationDuration=2+Math.random()*1.6+'s'; box.appendChild(p); }
+  document.body.appendChild(box); setTimeout(() => box.remove(), 4500);
+}
+function openSecret(){ secretShown = true; $('#passport').classList.add('hidden'); $('#secret').classList.remove('hidden'); confetti(); if (soundOn) SFX.chime(); }
+$('#passBtn').onclick = () => { renderPassport(); $('#passport').classList.remove('hidden'); };
+$('#closePass').onclick = () => $('#passport').classList.add('hidden');
+$('#passport').onclick = e => { if (e.target.id==='passport') $('#passport').classList.add('hidden'); };
+$('#secretSlot').onclick = () => { if (!$('#secretSlot').classList.contains('locked')) openSecret(); };
+$('#closeSecret').onclick = () => $('#secret').classList.add('hidden');
+$('#resetBtn').onclick = () => { setStamps([]); secretShown = false; renderPassport(); };
+renderPassport();
+
+/* =============== TAG AR scenes =============== */
+const W = 1, H = 1.5;
+function addShadow(root, x, y, w, z=.003){ const s = plane(SHADOW, w, w*.32); s.position.set(x, y, z); s.renderOrder = 1; root.add(s); return s; }
+
+function buildCommon(root){
+  // golden shimmer that sweeps across the real printed tag, plus a sparkle burst
+  const sh = plane(shimmerTex(), W*1.02, H*1.02, 'center', { blending:THREE.AdditiveBlending, opacity:0 });
+  sh.position.z = .004; sh.renderOrder = 2; root.add(sh);
+  sh.material.map.wrapS = THREE.ClampToEdgeWrapping; sh.material.map.repeat.set(.5, 1);
+  const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(W, H)), new THREE.LineBasicMaterial({ color:0xffe2a0, transparent:true, opacity:0 }));
+  edge.position.z = .005; root.add(edge);
+  const sparks = [];
+  for (let i=0;i<40;i++){ const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:SPARK, color:0xfff1c8, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:0 }));
+    const a = Math.random()*Math.PI*2; s.userData = { x:(Math.random()-.5)*W, y:(Math.random()-.5)*H, vx:Math.cos(a)*.5, vy:Math.sin(a)*.5+.25, vz:.3+Math.random()*.9, sz:.025+Math.random()*.05 };
+    s.renderOrder = 20; root.add(s); sparks.push(s); }
+  return [
+    { d:0, dur:.9, e:E.inout, f:k => { sh.material.map.offset.x = lerp(.75, -.25, k); sh.material.opacity = k>0&&k<1 ? Math.sin(k*Math.PI)*.9 : 0; } },
+    { d:0, dur:1.4, e:E.lin, f:k => { edge.material.opacity = k>0&&k<1 ? Math.sin(k*Math.PI)*.9 : 0; } },
+    { d:.5, dur:1.2, e:E.lin, f:k => sparks.forEach(s => { const u=s.userData; s.position.set(u.x+u.vx*k*.4, u.y+u.vy*k*.4, .02+u.vz*k*.5); s.material.opacity = k>0&&k<1 ? (1-k) : 0; const z=u.sz*(1+k); s.scale.set(z,z,1); }) },
+  ];
+}
+
+function buildPalm(root){
+  // pop-up book palm: hinged at its base, it unfolds up and out of the paper, then stays still
+  const tree = plane('palm_tree.webp', 1.02, 1.58, 'bottom'); tree.position.set(.02, -.62, .03); tree.renderOrder = 5; root.add(tree);
+  const tsh = addShadow(root, .02, -.6, .7);
+  const bush = plane('palm_leaves.webp', 1.5, 1.0, 'bottom'); bush.position.set(0, -.95, .34); bush.renderOrder = 8; root.add(bush);
+  const flies = [];
+  for (let i=0;i<60;i++){ const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:GLOW, color:0xffd27a, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:0 }));
+    s.userData = { b:new THREE.Vector3((Math.random()-.5)*1.4, -.55+Math.random()*1.7, .03+Math.random()*.75), ph:Math.random()*6.28, sp:.6+Math.random()*1.2, sz:.035+Math.random()*.045, off:new THREE.Vector3(), v:new THREE.Vector3(), en:0 };
+    s.renderOrder = 12; root.add(s); flies.push(s); }
+  let flyK = 0;
+  const enter = [
+    // fold up: starts lying flat on the tag (rotated forward), unfolds to standing with a slight lean
+    { d:.7, dur:1.3, e:E.out, f:k => { tree.rotation.x = lerp(1.45, .22, k); tree.material.opacity = clamp(k*4); tsh.material.opacity = k*.8; } },
+    { d:1.3, dur:1.0, e:E.out, f:k => { bush.rotation.x = lerp(1.4, .1, k); bush.material.opacity = clamp(k*4); } },
+    { d:1.8, dur:1.4, e:E.out, f:k => { flyK = k; } },
+  ];
+  function update(t, dt){
+    flies.forEach(s => { const u = s.userData;
+      u.off.addScaledVector(u.v, dt*u.en); u.en *= .965; u.off.multiplyScalar(.985);
+      s.position.set(u.b.x + Math.sin(t*u.sp+u.ph)*.05 + u.off.x, lerp(-.6, u.b.y, flyK) + Math.cos(t*u.sp*.8+u.ph)*.06 + u.off.y, lerp(.02, u.b.z, flyK) + Math.sin(t*.5+u.ph)*.04 + u.off.z);
+      const tw = .45 + .55*Math.max(0, Math.sin(t*2.4*u.sp+u.ph));
+      s.material.opacity = flyK * clamp(tw + u.en*1.2); const z = u.sz * (1 + u.en*1.6); s.scale.set(z, z, 1); });
+  }
+  function tap(){ flies.forEach(s => { const u = s.userData; u.v.set(u.b.x+(Math.random()-.5)*.6, u.b.y-.2+(Math.random()-.5)*.6, .3+Math.random()*.6).normalize().multiplyScalar(1.2+Math.random()*1.2); u.en = 1; }); SFX.chime(); }
+  return { enter, update, tap };
+}
+
+function buildSindhu(root){
+  const RH = 1.62; const river = plane('sindhu_river.webp', RH*.667, RH, 'top'); river.position.set(.02, .45, .01); river.rotation.x = -.62; river.renderOrder = 3; root.add(river);
+  const lotus = plane('sindhu_lotus.webp', .62, .43, 'bottom'); lotus.position.set(-.42, -.5, .32); lotus.renderOrder = 9; root.add(lotus);
+  const lotus2 = plane('sindhu_lotus.webp', .36, .25, 'bottom'); lotus2.position.set(.42, -.7, .62); lotus2.renderOrder = 9; root.add(lotus2);
+  const boat = plane('sindhu_boat.webp', .4, .26, 'bottom'); boat.renderOrder = 10; root.add(boat);
+  const ripples = [];
+  for (let i=0;i<14;i++){ const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:WATER, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:0 })); s.userData={ life:0, v:new THREE.Vector3() }; s.renderOrder = 11; root.add(s); ripples.push(s); }
+  const onRiver = (s, lift=.03) => { const xo = Math.sin(s*Math.PI*2.6 + .6)*.2; const p = new THREE.Vector3(xo, -s*RH, lift); river.updateMatrix(); return p.applyMatrix4(river.matrix); };
+  let sail = -1, boatK = 0;
+  const enter = [
+    { d:.7, dur:1.3, e:E.out, f:k => { river.scale.set(1, Math.max(k,.001), 1); river.material.opacity = clamp(k*3); } },
+    { d:1.4, dur:.8, e:E.back, f:k => { boatK = Math.max(k,.001); } },
+    { d:1.6, dur:.9, e:E.back, f:k => { lotus.scale.set(Math.max(k,.001), Math.max(k,.001), 1); lotus2.scale.set(-Math.max(k,.001), Math.max(k,.001), 1); } },
+  ];
+  function update(t, dt){
+    river.material.map.offset.x = Math.sin(t*1.4)*.004; river.material.color.setScalar(.92 + Math.sin(t*2)*.08);
+    lotus.position.y = -.5 + Math.sin(t*1.3)*.012; lotus2.position.y = -.7 + Math.sin(t*1.1+1)*.015;
+    let s = .3;
+    if (sail >= 0){ sail += dt/3.6; s = lerp(.3, 1.05, E.inout(Math.min(sail,1))); if (sail > 1){ sail = -1; s = .3; } }
+    boat.position.copy(onRiver(s, .02 + Math.sin(t*3)*.008)); boat.rotation.z = Math.sin(t*2.2)*.06; boat.rotation.y = Math.sin(t*.7)*.25;
+    const fade = sail>=0 ? clamp((1-sail)/.12) : 1, grow = sail>=0 ? lerp(1, 1.5, E.inout(Math.min(sail,1))) : 1;
+    boat.material.opacity = fade; boat.scale.set(boatK*grow, boatK*grow, 1);
+    ripples.forEach(r => { const u = r.userData; if (u.life>0){ u.life -= dt*1.4; r.position.addScaledVector(u.v, dt); r.material.opacity = Math.max(0,u.life); const z=.03+(1-u.life)*.06; r.scale.set(z,z,1); } else r.material.opacity = 0; });
+  }
+  function tap(){ if (sail < 0) sail = 0; ripples.forEach(r => { const u = r.userData; u.life = 1; r.position.copy(boat.position); u.v.set((Math.random()-.5)*.8, Math.random()*.6, Math.random()*.5); }); SFX.splash(); }
+  return { enter, update, tap };
+}
+
+function buildSher(root){
+  const tiger = plane('sher_tiger.webp', 1.0, .667, 'bottom'); tiger.position.set(0, -.75, .1); tiger.renderOrder = 4; root.add(tiger);
+  const tsh = addShadow(root, 0, -.74, .8);
+  const lr = plane('sher_leaves.webp', .78, 1.2, 'bottom'); lr.renderOrder = 9; root.add(lr);
+  const ll = plane('sher_leaves.webp', .78, 1.2, 'bottom'); ll.renderOrder = 9; root.add(ll);
+  const bubble = plane(BUBBLE, .56, .39); bubble.position.set(.42, .18, .42); bubble.renderOrder = 15; bubble.visible = false; root.add(bubble);
+  let roar = 0, bub = 0, part = 0, rise = 0;
+  const enter = [
+    { d:.7, dur:1.0, e:E.out, f:k => { part = k; } },
+    { d:1.1, dur:1.1, e:E.out, f:k => { rise = k; tiger.material.opacity = clamp(k*4); tsh.material.opacity = k*.8; } },
+  ];
+  function update(t, dt){
+    const lf = Math.max(part,.001);
+    lr.scale.set(lf, lf, 1); ll.scale.set(-lf, lf, 1);
+    lr.position.set(lerp(.1, .44, part) + Math.sin(t*13)*.012*roar, -.98, .3); ll.position.set(-lerp(.1, .44, part) - Math.sin(t*13)*.012*roar, -.98, .3);
+    lr.rotation.z = -.08*part; ll.rotation.z = .08*part;
+    const pop = 1 + Math.sin(Math.min(roar,1)*Math.PI)*.12;
+    tiger.scale.set(pop, Math.max(rise,.001)*pop, 1); tiger.rotation.x = lerp(1.2, 0, rise); tiger.rotation.z = Math.sin(t*28)*.025*roar;
+    roar = Math.max(0, roar - dt*1.1);
+    if (bub > 0){ bub -= dt; bubble.visible = true; const k = clamp((1.6-bub)/.25); const s = E.back(k)*(bub<.25?bub/.25:1); bubble.scale.set(Math.max(s,.001), Math.max(s,.001), 1); bubble.rotation.z = Math.sin(t*10)*.05; } else bubble.visible = false;
+  }
+  function tap(){ roar = 1; bub = 1.6; SFX.roar(); }
+  return { enter, update, tap };
+}
+
+/* =============== tag AR (MindAR) =============== */
+let mind = null, active = null, lastStory = null, arRunning = false;
+const scenes = [];
+const revealed = new Set();
+function showStory(st){ $('#sEyebrow').textContent = st.eyebrow; $('#sTitle').textContent = st.name; $('#sText').textContent = st.text; $('#sHint').textContent = st.hint; $('#sheet').classList.add('show'); $('#modes').classList.remove('show'); setTimeout(() => { if (active && active.st===st) $('#modes').classList.add('show'); }, 2600); }
+function hideStory(){ $('#sheet').classList.remove('show'); }
+function loading(on, text){ $('#loader').classList.toggle('hidden', !on); if (text) $('#loadText').textContent = text; }
+
+async function startAR(){
+  if (!mind){
+    mind = new MindARThree({ container: $('#ar'), imageTargetSrc: 'targets.mind', maxTrack: 1, uiLoading:'no', uiScanning:'no', uiError:'no', filterMinCF: .0001, filterBeta: .004, missTolerance: 8, warmupTolerance: 3 });
+    const { renderer } = mind; renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const builders = [buildPalm, buildSindhu, buildSher];
+    STORIES.forEach((st, i) => {
+      const anchor = mind.addAnchor(i);
+      const root = new THREE.Group(); anchor.group.add(root);
+      const sc = builders[i](root);
+      const S = { st, items:[...buildCommon(root), ...sc.enter], update: sc.update, tap: sc.tap, t0: 0, shimmered:false, found:false };
+      S.items.forEach(it => it.f(0));
+      anchor.onTargetFound = () => {
+        S.found = true; active = S; lastStory = st;
+        const skip = revealed.has(st.id);
+        S.t0 = now() - (skip ? 1.2 : 0); S.shimmered = skip;
+        showStory(st); ambient(st.id);
+        if (!skip) { revealed.add(st.id); setTimeout(() => collect(st.id), 2400); }
+      };
+      anchor.onTargetLost = () => { S.found = false; if (active===S) { active = null; ambient(null); setTimeout(() => { if (!active) hideStory(); }, 1500); } };
+      scenes.push(S);
+    });
+  }
+  await mind.start(); arRunning = true;
+  let last = now();
+  mind.renderer.setAnimationLoop(() => {
+    const t = now(), dt = Math.min(.05, t-last); last = t;
+    scenes.forEach(S => { if (!S.found) return;
+      const lt = t - S.t0;
+      if (!S.shimmered && lt >= .05) { S.shimmered = true; if (soundOn) SFX.shimmer(); }
+      S.items.forEach(it => { const k = clamp((lt-it.d)/it.dur); it.f((it.e||E.out)(k)); });
+      S.update(t, dt); });
+    $('#scan').classList.toggle('hidden', !!active);
+    mind.renderer.render(mind.scene, mind.camera);
+  });
+}
+async function stopAR(){ if (mind && arRunning){ mind.renderer.setAnimationLoop(null); try { await mind.stop(); } catch(e){} arRunning = false; } active = null; ambient(null); hideStory(); $('#scan').classList.add('hidden'); }
+
+async function start(){
+  $('#intro').classList.add('hidden'); loading(true, 'Waking up the stories…');
+  audioInit(); actx.resume();
+  try {
+    await startAR();
+    loading(false); $('#hud').classList.remove('hidden'); $('#scan').classList.remove('hidden');
+  } catch (e) { fail(e); }
+}
+function fail(e){
+  console.error(e); loading(false); $('#err').classList.remove('hidden');
+  $('#errText').textContent = (e && e.name==='NotAllowedError') ? 'Camera access was blocked. Allow the camera for this site in your browser settings, then try again.' : 'Could not start the camera. Open this page in Safari (iPhone) or Chrome (Android) over https, allow the camera, then try again. (' + (e && e.message || e) + ')';
+}
+$('#startBtn').onclick = start;
+$('#ar').addEventListener('pointerdown', () => { if (active && now() - active.t0 > 1.8) active.tap(); });
+
+/* =============== camera helpers for the two modes =============== */
+async function openCam(facing){
+  return navigator.mediaDevices.getUserMedia({ audio:false, video:{ facingMode: facing, width:{ ideal:1280 }, height:{ ideal:720 } } });
+}
+function stopStream(s){ if (s) s.getTracks().forEach(t => t.stop()); }
+function coverRect(sw, sh, dw, dh){ const s = Math.max(dw/sw, dh/sh); const w = sw*s, h = sh*s; return [ (dw-w)/2, (dh-h)/2, w, h ]; }
+async function askMotion(){
+  try { if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') { return (await DeviceOrientationEvent.requestPermission()) === 'granted'; } } catch(e){ return false; }
+  return true;
+}
+function showPhoto(canvas){
+  canvas.toBlob(blob => {
+    const url = URL.createObjectURL(blob); $('#photoImg').src = url; $('#photo').classList.remove('hidden');
+    $('#photoSave').onclick = async () => {
+      const file = new File([blob], 'nicobar-tide.jpg', { type:'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files:[file] })) { try { await navigator.share({ files:[file], title:'Nicobar Tide' }); return; } catch(e){ if (e.name==='AbortError') return; } }
+      const a = document.createElement('a'); a.href = url; a.download = 'nicobar-tide.jpg'; document.body.appendChild(a); a.click(); a.remove();
+    };
+  }, 'image/jpeg', .92);
+}
+$('#photoClose').onclick = () => $('#photo').classList.add('hidden');
+function stampPhoto(x, w, h, story){
+  const pad = Math.round(w*.04), fs = Math.round(w*.05);
+  x.save(); x.fillStyle = 'rgba(13,22,34,.55)'; x.fillRect(0, h - fs*2.6, w, fs*2.6);
+  x.fillStyle = '#F7F2EA'; x.font = `700 ${fs}px "Cormorant Garamond", Georgia, serif`; x.textBaseline = 'middle'; x.fillText('Nicobar Tide', pad, h - fs*1.55);
+  x.fillStyle = '#D9A441'; x.font = `500 ${Math.round(fs*.5)}px "DM Sans", sans-serif`; x.textAlign = 'right'; x.fillText(story.short.toUpperCase() + ' · ' + story.name, w - pad, h - fs*1.5);
+  x.restore();
+}
+function flash(el){ el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); if (soundOn) SFX.shutter(); }
+
+/* =============== 360 "Step into the story" =============== */
+const world = { on:false };
+(function(){
+  const cv = $('#wc'), video = $('#wv');
+  let renderer, scene, camera, rig, items = [], story = null, stream = null, raf = 0, q = new THREE.Quaternion(), hasGyro = false, yaw0 = null, drag = { yaw:0, pitch:0 };
+  let tiger = null, tigerSeen = false, bubble = null, bub = 0, roar = 0, boats = [], flies = [], energy = 0, hintTimer = 0;
+  const zee = new THREE.Vector3(0,0,1), euler = new THREE.Euler(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(-Math.sqrt(.5),0,0,Math.sqrt(.5));
+  let ori = null;
+  function onOri(e){ if (e.alpha==null && e.beta==null) return; ori = e; hasGyro = true; }
+  function setFromOri(){
+    const a = THREE.MathUtils.degToRad(ori.alpha||0), b = THREE.MathUtils.degToRad(ori.beta||0), g = THREE.MathUtils.degToRad(ori.gamma||0);
+    const o = THREE.MathUtils.degToRad((screen.orientation && screen.orientation.angle) || window.orientation || 0);
+    euler.set(b, a, -g, 'YXZ'); q.setFromEuler(euler); q.multiply(q1); q.multiply(q0.setFromAxisAngle(zee, -o));
+    camera.quaternion.copy(q);
+    if (yaw0 === null){ const f = new THREE.Vector3(0,0,-1).applyQuaternion(q); yaw0 = Math.atan2(-f.x, -f.z); rig.rotation.y = -yaw0; }
+  }
+  // billboard placed on a ring around the viewer
+  function place(map, w, h, yawDeg, y, dist, opts={}){
+    const { mirror, ...mo } = opts; const m = plane(map, w, h, 'bottom', mo); const a = THREE.MathUtils.degToRad(yawDeg);
+    m.position.set(Math.sin(a)*dist, y, -Math.cos(a)*dist); m.lookAt(0, y + h*.3, 0); if (mirror) m.scale.x = -1;
+    scene.add(m); items.push(m); m.userData.base = m.position.clone(); m.userData.ph = Math.random()*6; return m;
+  }
+  function fireflies(n, rMin, rMax, yMin, yMax, color=0xffd27a, map=GLOW){
+    const arr = [];
+    for (let i=0;i<n;i++){ const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, color, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:0 }));
+      const a = Math.random()*Math.PI*2, r = rMin + Math.random()*(rMax-rMin);
+      s.userData = { b:new THREE.Vector3(Math.sin(a)*r, yMin+Math.random()*(yMax-yMin), -Math.cos(a)*r), ph:Math.random()*6.28, sp:.4+Math.random(), sz:(.05+Math.random()*.08)*(r/2.5), off:new THREE.Vector3(), v:new THREE.Vector3() };
+      scene.add(s); items.push(s); arr.push(s); }
+    return arr;
+  }
+  function moonTex(){ const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'); const g=x.createRadialGradient(128,128,40,128,128,128); g.addColorStop(0,'rgba(255,240,200,.35)'); g.addColorStop(1,'rgba(255,240,200,0)'); x.fillStyle=g; x.fillRect(0,0,256,256);
+    x.fillStyle='#fff3d1'; x.beginPath(); x.arc(128,128,52,0,Math.PI*2); x.fill(); x.globalCompositeOperation='destination-out'; x.beginPath(); x.arc(150,112,48,0,Math.PI*2); x.fill(); return canvasTex(c); }
+  function build(id){
+    items.forEach(o => scene.remove(o)); items = []; boats = []; flies = []; tiger = null; bubble = null; tigerSeen = false;
+    const floor = -1.55;
+    if (id==='palm'){
+      for (let i=0;i<12;i++) place('palm_tree.webp', 2.2, 3.4, -165 + i*30 + (i%2?8:-6), floor, 4.4 + (i%3)*.8, { mirror:i%2 });
+      for (let i=0;i<10;i++) place('palm_leaves.webp', 2.6, 1.7, -170 + i*36, floor, 3.0+(i%2)*.6, { mirror:i%2 });
+      const moon = place(moonTex(), 1.4, 1.4, 25, 2.2, 8, { blending:THREE.AdditiveBlending }); moon.userData.static = true;
+      flies = fireflies(180, 1.0, 5.5, -1.3, 2.6);
+    }
+    if (id==='sindhu'){
+      [-150,-100,-55,-15,30,70,115,165].forEach((a,i) => place('sindhu_lotus.webp', 1.1, .76, a, floor+.05, 2.2+(i%3)*.7, { mirror:i%2 }));
+      for (let i=0;i<5;i++){ const b = place('sindhu_boat.webp', .7, .45, i*72, floor+.1, 3); b.userData.orbit = { a:i*72, r:2.6+(i%2)*.8, sp:6+i*1.5 }; boats.push(b); }
+      [0,120,240].forEach(a => { const r = plane('sindhu_river.webp', 1.6, 4.2, 'bottom'); r.rotation.x = -Math.PI/2; r.rotation.z = THREE.MathUtils.degToRad(a); r.position.y = floor - .02; r.material.opacity = .9; scene.add(r); items.push(r); r.userData.static = true; });
+      flies = fireflies(120, .8, 4.5, floor+.05, floor+1.2, 0xbfe9e4, WATER);
+    }
+    if (id==='sher'){
+      [-165,-130,-95,-60,-25,20,55,90,125].forEach((a,i) => place('sher_leaves.webp', 2.0, 3.1, a, floor, 3.4+(i%3)*.5, { mirror:i%2 }));
+      [-150,-75,0,70,140].forEach((a,i) => place('palm_leaves.webp', 2.4, 1.6, a, floor, 2.6+(i%2)*.4, { mirror:i%2 }));
+      tiger = place('sher_tiger.webp', 1.7, 1.13, 180, floor+.25, 2.6); tiger.userData.static = true;
+      bubble = place(BUBBLE, 1.0, .7, 160, .35, 2.4); bubble.visible = false; bubble.userData.static = true;
+      flies = fireflies(70, 1.5, 4.5, -1, 2.0, 0xd8ffb0);
+    }
+  }
+  function frame(){
+    raf = requestAnimationFrame(frame);
+    const t = now(), dt = 1/60;
+    if (hasGyro && ori) setFromOri(); else { camera.quaternion.setFromEuler(new THREE.Euler(drag.pitch, drag.yaw, 0, 'YXZ')); }
+    items.forEach(o => { if (o.isSprite || o.userData.static || o.userData.orbit) return; const p = o.userData.ph; o.rotation.z = Math.sin(t*.8+p)*.015; });
+    energy *= .97;
+    flies.forEach(s => { const u = s.userData; u.off.addScaledVector(u.v, dt*energy); u.off.multiplyScalar(.985);
+      s.position.set(u.b.x + Math.sin(t*u.sp+u.ph)*.15 + u.off.x, u.b.y + Math.cos(t*u.sp*.7+u.ph)*.12 + u.off.y, u.b.z + Math.sin(t*.5+u.ph)*.15 + u.off.z);
+      s.material.opacity = clamp(.35 + .65*Math.max(0, Math.sin(t*2*u.sp+u.ph)) + energy); const z = u.sz*(1+energy*1.2); s.scale.set(z,z,1); });
+    boats.forEach(b => { const o = b.userData.orbit; o.a += dt*(o.sp + energy*40); const a = THREE.MathUtils.degToRad(o.a); b.position.set(Math.sin(a)*o.r, -1.45 + Math.sin(t*2+o.r)*.03, -Math.cos(a)*o.r); b.lookAt(0, b.position.y, 0); });
+    if (tiger){
+      const wp = new THREE.Vector3(); tiger.getWorldPosition(wp); const f = new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
+      const ang = f.angleTo(wp.clone().normalize());
+      if (!tigerSeen && ang < .45){ tigerSeen = true; roar = 1; bub = 1.8; SFX.roar(); $('#wHint').style.opacity = 0; }
+      if (!tigerSeen && t - hintTimer > 4){ $('#wHint').textContent = 'Something is behind you… 👀'; $('#wHint').style.opacity = 1; }
+      const pop = 1 + Math.sin(Math.min(roar,1)*Math.PI)*.12; tiger.scale.set(pop, pop, 1); roar = Math.max(0, roar - dt*1.1);
+      if (bub > 0){ bub -= dt; bubble.visible = true; const k = clamp((1.8-bub)/.25); const s = E.back(k)*(bub<.25?bub/.25:1); bubble.scale.set(Math.max(s,.001), Math.max(s,.001), 1); } else bubble.visible = false;
+    }
+    renderer.render(scene, camera);
+  }
+  function tap(){ energy = 1; flies.forEach(s => { const u = s.userData; u.v.set(Math.random()-.5, Math.random()-.3, Math.random()-.5).normalize().multiplyScalar(1.5); }); if (tiger){ roar = 1; bub = 1.8; } SFX.for(story.id); }
+  async function open(st){
+    story = st; world.on = true;
+    const ok = await askMotion(); // must run first, inside the tap
+    loading(true, 'Stepping into the story…');
+    await stopAR();
+    if (!renderer){
+      renderer = new THREE.WebGLRenderer({ canvas: cv, alpha:true, antialias:true, preserveDrawingBuffer:true });
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+      scene = new THREE.Scene(); rig = new THREE.Group(); scene.add(rig);
+      camera = new THREE.PerspectiveCamera(62, 1, .05, 50); rig.add(camera);
+      window.addEventListener('deviceorientation', onOri);
+      let px = null, py = null;
+      cv.addEventListener('pointerdown', e => { px = e.clientX; py = e.clientY; cv.setPointerCapture(e.pointerId); cv._moved = 0; });
+      cv.addEventListener('pointermove', e => { if (px===null) return; const dx = e.clientX-px, dy = e.clientY-py; cv._moved += Math.abs(dx)+Math.abs(dy); px = e.clientX; py = e.clientY; if (!hasGyro){ drag.yaw += dx*.005; drag.pitch = clamp(drag.pitch + dy*.005, -1.2, 1.2); } });
+      cv.addEventListener('pointerup', () => { if (cv._moved < 12) tap(); px = null; });
+    }
+    yaw0 = null; drag = { yaw:0, pitch:0 }; rig.rotation.y = 0;
+    build(st.id);
+    try { stream = await openCam('environment'); } catch(e){ loading(false); world.on = false; fail(e); return; }
+    video.srcObject = stream; await video.play().catch(()=>{});
+    resize(); $('#world').classList.remove('hidden'); loading(false);
+    $('#wTitle').textContent = st.short; $('#wHint').textContent = hasGyro || ok ? 'Turn around slowly 🔄' : 'Drag to look around 🔄'; $('#wHint').style.opacity = 1; hintTimer = now();
+    setTimeout(() => { if (story && story.id!=='sher') $('#wHint').style.opacity = 0; }, 5000);
+    ambient(st.id); cancelAnimationFrame(raf); frame();
+  }
+  function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
+  window.addEventListener('resize', () => { if (world.on) resize(); });
+  async function close(toSelfie){
+    cancelAnimationFrame(raf); stopStream(stream); stream = null; video.srcObject = null; $('#world').classList.add('hidden'); world.on = false; ambient(null);
+    if (toSelfie) return selfie.open(story);
+    loading(true, 'Back to the tags…'); try { await startAR(); } catch(e){ fail(e); } loading(false);
+  }
+  function shot(){
+    const w = cv.width, h = cv.height, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+    if (video.videoWidth) x.drawImage(video, ...coverRect(video.videoWidth, video.videoHeight, w, h));
+    x.drawImage(cv, 0, 0, w, h); stampPhoto(x, w, h, story); flash($('#wFlash')); showPhoto(c);
+  }
+  world.open = open;
+  $('#wClose').onclick = () => close(false);
+  $('#wSelfie').onclick = () => close(true);
+  $('#wShot').onclick = e => { e.stopPropagation(); shot(); };
+})();
+
+/* =============== Selfie "inside the story" =============== */
+const selfie = { on:false };
+// The person cut-out model must be created early (before the camera pipeline starts), so warm it up at page load.
+const SEG = { seg:null, ready:false, cb:null };
+try {
+  SEG.seg = new SelfieSegmentation({ locateFile: f => '' + f });
+  SEG.seg.setOptions({ modelSelection: 1, selfieMode: false });
+  SEG.seg.onResults(r => SEG.cb && SEG.cb(r));
+  SEG.seg.initialize().then(() => { SEG.ready = true; }).catch(e => console.warn('segmentation unavailable', e));
+} catch(e){ console.warn('segmentation unavailable', e); }
+(function(){
+  const cv = $('#sc'), video = $('#sv'), x = cv.getContext('2d');
+  const person = document.createElement('canvas'), px = person.getContext('2d');
+  let story = null, stream = null, raf = 0, mask = null, segOK = false, busy = false, segStart = 0, energy = 0, roar = 0, bub = 0, boatT = 0, parts = [];
+  const BG = { palm:'palm_tag.jpg', sindhu:'sindhu_tag.jpg', sher:'sher_tag.jpg' };
+  const TINT = { palm:'rgba(34,56,110,.22)', sindhu:'rgba(255,150,60,.16)', sher:'rgba(40,90,40,.16)' };
+  SEG.cb = r => { mask = r.segmentationMask; segOK = true; };
+  function particles(){ parts = []; const n = story.id==='palm' ? 70 : 40;
+    for (let i=0;i<n;i++) parts.push({ x:Math.random(), y:Math.random(), ph:Math.random()*6.28, sp:.3+Math.random()*.8, sz:6+Math.random()*12, vx:0, vy:0 }); }
+  function drawImg(im, cx, by, w, mirror=false, rot=0){ // centre-x, bottom-y, width in px
+    if (!im.complete || !im.naturalWidth) return; const h = w*im.naturalHeight/im.naturalWidth;
+    x.save(); x.translate(cx, by); if (rot) x.rotate(rot); if (mirror) x.scale(-1,1); x.drawImage(im, -w/2, -h, w, h); x.restore(); }
+  function frame(){
+    raf = requestAnimationFrame(frame);
+    const W = cv.width, H = cv.height, t = now(), dt = 1/60;
+    if (!video.videoWidth) return;
+    // segmentation (async, never blocks drawing)
+    if (SEG.ready && !busy){ busy = true; SEG.seg.send({ image: video }).catch(()=>{}).finally(() => busy = false); }
+    const useSeg = segOK && mask;
+    const vr = coverRect(video.videoWidth, video.videoHeight, W, H);
+    x.setTransform(1,0,0,1,0,0); x.globalCompositeOperation = 'source-over'; x.filter = 'none';
+    if (useSeg){
+      // story background with a slow drift
+      const bg = img(BG[story.id]); if (bg.complete){ const r = coverRect(bg.naturalWidth, bg.naturalHeight, W*1.08, H*1.08); x.drawImage(bg, r[0] - W*.04 + Math.sin(t*.15)*W*.02, r[1] - H*.04, r[2], r[3]); }
+      if (story.id==='palm') drawImg(img('palm_tree.webp'), W*.18, H*.86, W*.62);
+      // person cut-out (mirrored like a selfie), tinted to sit inside the scene
+      person.width = W; person.height = H; px.setTransform(-1,0,0,1,W,0);
+      px.globalCompositeOperation = 'source-over'; px.drawImage(mask, ...vr);
+      px.globalCompositeOperation = 'source-in'; px.drawImage(video, ...vr);
+      px.setTransform(1,0,0,1,0,0); px.globalCompositeOperation = 'source-atop'; px.fillStyle = TINT[story.id]; px.fillRect(0,0,W,H);
+      x.drawImage(person, 0, 0);
+    } else {
+      x.save(); x.setTransform(-1,0,0,1,W,0); x.drawImage(video, ...vr); x.restore();
+      const g = x.createRadialGradient(W/2,H*.45,Math.min(W,H)*.35,W/2,H*.5,Math.max(W,H)*.75); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1, story.id==='palm'?'rgba(13,22,50,.7)':story.id==='sindhu'?'rgba(90,40,10,.55)':'rgba(10,40,20,.6)'); x.fillStyle = g; x.fillRect(0,0,W,H);
+    }
+    // foreground story layers
+    energy *= .96; roar = Math.max(0, roar - dt*1.1);
+    if (story.id==='palm'){
+      drawImg(img('palm_leaves.webp'), W*.5, H*1.03, W*1.25);
+    }
+    if (story.id==='sindhu'){
+      drawImg(img('sindhu_lotus.webp'), W*.16, H*1.02, W*.55);
+      drawImg(img('sindhu_lotus.webp'), W*.86, H*1.04, W*.42, true);
+      boatT += dt*(.06 + energy*.5); const bx = ((boatT % 1.3) - .15) * W; drawImg(img('sindhu_boat.webp'), bx, H*.93 + Math.sin(t*2.2)*H*.008, W*.34, false, Math.sin(t*2)*.05);
+    }
+    if (story.id==='sher'){
+      const shake = Math.sin(t*30)*W*.006*roar;
+      drawImg(img('sher_leaves.webp'), W*.86 + shake, H*1.04, W*.62);
+      drawImg(img('sher_leaves.webp'), W*.14 - shake, H*1.04, W*.62, true);
+      const pop = 1 + Math.sin(Math.min(roar,1)*Math.PI)*.1;
+      drawImg(img('sher_tiger.webp'), W*.72, H*.865, W*.56*pop);
+      if (bub > 0){ bub -= dt; const k = clamp((1.6-bub)/.25), s = E.back(k)*(bub<.25?bub/.25:1); const bw = W*.42*s; if (bw>1){ x.save(); x.translate(W*.6, H*.46); x.rotate(Math.sin(t*10)*.05); x.drawImage(BUBBLEC, -bw/2, -bw*.35, bw, bw*.7); x.restore(); } }
+    }
+    // particles: fireflies / water sparkles / jungle motes
+    const col = story.id==='palm' ? GLOWC : story.id==='sindhu' ? WATERC : SPARKC;
+    x.globalCompositeOperation = 'lighter';
+    parts.forEach(p => { p.vx *= .96; p.vy *= .96; p.x += p.vx*dt; p.y += p.vy*dt; if (p.x<-.05) p.x=1.05; if (p.x>1.05) p.x=-.05; if (p.y<-.05) p.y=1.05; if (p.y>1.05) p.y=-.05;
+      const px_ = (p.x + Math.sin(t*p.sp+p.ph)*.02)*W, py_ = (p.y + Math.cos(t*p.sp*.8+p.ph)*.02 - (story.id==='sindhu'?0:t*.004*p.sp)%1)*H;
+      const a = clamp(.3 + .7*Math.max(0,Math.sin(t*2*p.sp+p.ph)) + energy); const s = p.sz*(W/400)*(1+energy);
+      x.globalAlpha = a; x.drawImage(col, px_-s, ((py_%H)+H)%H - s, s*2, s*2); });
+    x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+    // hint when the cut-out is not ready
+    if (!segOK && now() - segStart > 8 && !selfie.warned){ selfie.warned = true; $('#sMode').textContent = 'Frame mode'; }
+  }
+  function tap(){ energy = 1; parts.forEach(p => { const a = Math.random()*Math.PI*2; p.vx = Math.cos(a)*.6; p.vy = Math.sin(a)*.6; }); if (story.id==='sher'){ roar = 1; bub = 1.6; } SFX.for(story.id); }
+  function resize(){ const d = Math.min(devicePixelRatio, 2); cv.width = Math.round(innerWidth*d); cv.height = Math.round(innerHeight*d); }
+  async function open(st){
+    story = st; selfie.on = true; selfie.warned = false; segOK = false; mask = null;
+    loading(true, 'Opening the selfie camera…');
+    await stopAR();
+    try { stream = await openCam('user'); } catch(e){ loading(false); selfie.on = false; fail(e); return; }
+    video.srcObject = stream; await video.play().catch(()=>{});
+    resize(); particles(); [BG[st.id], 'palm_tree.webp','palm_leaves.webp','sindhu_lotus.webp','sindhu_boat.webp','sher_leaves.webp','sher_tiger.webp'].forEach(img);
+    $('#selfie').classList.remove('hidden'); loading(false);
+    $('#sMode').textContent = st.short; $('#sHintTxt').style.opacity = 1; setTimeout(() => $('#sHintTxt').style.opacity = 0, 4500);
+    segStart = now();
+    ambient(st.id); cancelAnimationFrame(raf); frame();
+  }
+  async function close(to360){
+    cancelAnimationFrame(raf); stopStream(stream); stream = null; video.srcObject = null; $('#selfie').classList.add('hidden'); selfie.on = false; ambient(null);
+    if (to360) return world.open(story);
+    loading(true, 'Back to the tags…'); try { await startAR(); } catch(e){ fail(e); } loading(false);
+  }
+  function shot(){ const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const cx = c.getContext('2d'); cx.drawImage(cv, 0, 0); stampPhoto(cx, c.width, c.height, story); flash($('#sFlash')); showPhoto(c); }
+  selfie.open = open;
+  cv.addEventListener('pointerdown', tap);
+  window.addEventListener('resize', () => { if (selfie.on) resize(); });
+  $('#sClose').onclick = () => close(false);
+  $('#s360').onclick = () => close(true);
+  $('#sShot').onclick = e => { e.stopPropagation(); shot(); };
+})();
+
+$('#go360').onclick = () => { const st = (active && active.st) || lastStory; if (st) world.open(st); };
+$('#goSelfie').onclick = () => { const st = (active && active.st) || lastStory; if (st) selfie.open(st); };
+
+// deep links for testing / demo: ?passport, ?mode=360&story=sher, ?mode=selfie&story=palm
+const qs = new URLSearchParams(location.search);
+if (qs.has('passport')) $('#passBtn').click();
+if (qs.get('mode')) {
+  const st = byId(qs.get('story')) || STORIES[0];
+  $('#startBtn').textContent = qs.get('mode')==='360' ? 'Step into the story' : 'Open selfie mode';
+  $('#startBtn').onclick = () => { audioInit(); actx.resume(); $('#intro').classList.add('hidden'); $('#hud').classList.remove('hidden'); (qs.get('mode')==='360' ? world : selfie).open(st); };
+}
+</script>
+</body>
+</html>
